@@ -1,0 +1,42 @@
+<!-- Copyright 2026 Timothy Place -->
+
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## What this is
+
+**ProcessTap**: a short book (`book/`), tools (`tools/`) and a worked example (`example/`) on
+writing requirements, architecture and detailed design that serve the person who decides and
+meet Automotive SPICE 4.0 at capability level 2. `docs/statement.md` is the plan on one page and
+the one home of what is settled. Read it first.
+
+The thesis leads everything, and every chapter and tool is judged by it: when agents write most
+of the text, the scarce resource is the attention of the person who decides, so every work
+product is sized and shaped for a human to review, and CI holds it against its neighbours.
+
+## How to work here
+
+- **The maintainer decides.** Ask before any decision `docs/statement.md` does not already make.
+  Bring a choice as a short question with a recommendation, never as a document to read.
+- **Short, by budget.** A chapter is at most 2,500 words. A page written for a decision is one
+  page. If a work product grows past what one person reviews in one sitting, cut it; do not ask
+  for more attention.
+- **A measured number is quoted with the command that reproduces it.** A number that cannot be
+  reproduced is not written down. Claims about ASPICE are checked against the standard's text,
+  not written from memory.
+- **The book follows its own method.** It is built by the tools it describes, and what it tells
+  the reader to check, this repository checks.
+- **Code may be cribbed from catenae** (`tap/catenae`), the maintainer's library and the book's
+  case study. The example itself is new.
+- **No license is chosen yet.** Add no license file and no SPDX or other license identifier.
+  The banner is `Copyright 2026 Timothy Place`: `<!-- ... -->` in Markdown, `//` in C and C++,
+  `#` in Python and CMake.
+- C and C++ only, in the tools and the example.
+
+## Git
+
+- The first commit went to `main`. Everything after goes on a `claude/` branch and reaches
+  `main` by a pull request the maintainer merges.
+- A commit message is a one-line subject that says what changed, then a body in plain sentences.
+- Never open a pull request unless asked.
