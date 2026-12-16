@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "The book's build tool, pinned: npm ci installs exactly what package-lock.json names.",
+  "dependencies": {
+    "mystmd": "1.15.0"
+  }
+}

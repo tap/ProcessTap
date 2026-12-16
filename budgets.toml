@@ -1,0 +1,31 @@
+# Copyright 2026 Timothy Place
+#
+# The length budgets tools/check_budgets.py holds. A file takes the first budget whose glob
+# matches it, and every file `cover` names must match one: what no budget reads is refused.
+
+cover = ["**/*.md"]
+
+[[budget]]
+glob = "book/[0-9]*.md"
+words = 2500
+why = "a chapter is read in one sitting"
+
+[[budget]]
+glob = "docs/statement.md"
+words = 1200
+why = "the plan on one page; it stands at 1,145 and may not grow"
+
+[[budget]]
+glob = "docs/aspice-mapping-draft.md"
+words = 2500
+why = "an appendix is held to a chapter's limit"
+
+[[budget]]
+glob = "CLAUDE.md"
+words = 600
+why = "an agent reads it at every start, and the maintainer keeps it"
+
+[[budget]]
+glob = "**/README.md"
+words = 1000
+why = "a first page"

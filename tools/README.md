@@ -1,3 +1,23 @@
 <!-- Copyright 2026 Timothy Place -->
 
-Nothing here yet. See `docs/statement.md`.
+# Tools
+
+Each tool is one Python file with no dependency beyond Python 3.11, so it can be copied into
+another repository as it stands. Each says in its opening comment what it holds and why.
+
+| Tool | What it holds | Configured by |
+|---|---|---|
+| `check_budgets.py` | A work product's length in words, and that every covered file has a budget | `budgets.toml` at the root |
+| `check_book.py` | Every chapter is in the table of contents, its links to files resolve, and MyST builds it with no warning | `book/myst.yml` |
+| `check_banners.py` | The copyright banner in each source and page, and that no licence is named | `--holder` |
+
+```sh
+python3 tools/check_budgets.py
+python3 tools/check_banners.py
+(cd book && npm ci) && python3 tools/check_book.py
+python3 -m unittest discover -s tools/tests    # each check shown to fail on its defect
+```
+
+The book's build tool is pinned: `npm ci` installs the MyST version `book/package-lock.json`
+names. MyST's `--strict` does not fail an export on an unknown role or a reference with no
+target, so `check_book.py` reads the build's output for them.
