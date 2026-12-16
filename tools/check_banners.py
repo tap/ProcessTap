@@ -4,7 +4,7 @@
 
     tools/check_banners.py [--root DIR] [--holder NAME]
 
-Every file git tracks that is Markdown, C, C++, Python, CMake, TOML or YAML carries the line
+Every file git tracks that is Markdown, C, C++, Python, CMake, TOML, YAML or a `.txt` list carries the line
 `Copyright <year> <holder>` in its language's comment within its first three lines (a `#!`
 line, or a `/// @file` line and a bare `//`, may stand above it). No tracked file is a licence
 file, and none carries a licence identifier: the maintainer has chosen no licence, and a
@@ -24,7 +24,7 @@ HOLDER = "Timothy Place"
 COMMENT = {
     ".md": "<!-- {} -->",
     ".c": "// {}", ".h": "// {}", ".cpp": "// {}", ".hpp": "// {}",
-    ".py": "# {}", ".cmake": "# {}", ".toml": "# {}", ".yml": "# {}", ".yaml": "# {}",
+    ".py": "# {}", ".cmake": "# {}", ".txt": "# {}", ".toml": "# {}", ".yml": "# {}", ".yaml": "# {}",
 }
 NAMED = {"CMakeLists.txt": "# {}", ".gitignore": "# {}"}
 LICENCE_FILE = re.compile(r"(?i)^(licen[cs]e|copying|unlicense)(\.|$)")

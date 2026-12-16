@@ -42,9 +42,11 @@ python3 -m unittest discover -s tools/tests    # the checks' own battery
 python3 tools/check_budgets.py                 # budgets.toml: every Markdown file has a budget
 python3 tools/check_banners.py                 # the banner, and no licence
 (cd book && npm ci) && python3 tools/check_book.py   # the book builds, whole, links resolved
+strictdoc export --formats html --output-dir /tmp/requirements example/requirements
+                                               # the requirements parse (tools/strictdoc/requirements.txt)
 ```
 
-CI runs all four on every pull request (`.github/workflows/gates.yml`). A new Markdown file
+CI runs all five on every pull request (`.github/workflows/gates.yml`). A new Markdown file
 needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`.
 
 ## Git

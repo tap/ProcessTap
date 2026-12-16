@@ -1,0 +1,221 @@
+[DOCUMENT]
+TITLE: The signal level monitor
+METADATA:
+  COPYRIGHT: Copyright 2026 Timothy Place
+
+[GRAMMAR]
+IMPORT_FROM_FILE: monitor.sgra
+
+[TEXT]
+STATEMENT: >>>
+What the signal level monitor does, as its user sees it: it measures the level of one channel of
+audio as a peak programme meter does and reports it to another thread.
+
+The samples are 16-bit, at 48,000 frames a second, and an interrupt hands them over in blocks of
+48 frames. *Full scale* is the largest sample. A *reading* is a level in dB, where 0 dB is the
+reading of a steady sine whose peaks are at full scale; the *steady reading* of a signal is its
+reading once it has run for a second. The *floor* is -90 dB. A *period* is 480 frames, 10 ms.
+
+The meter's figures are those of EBU Tech 3205-E (second edition, 1979) for its normal mode,
+named in each rationale by clause. A figure with no clause is this project's own, and its
+rationale says so.
+<<<
+
+[REQUIREMENT]
+UID: MON-001
+TITLE: The scale
+KIND: Promise
+STATUS: Proposed
+WHEN: A 1 kHz sine with its peaks L dB below full scale, L from 0 to 40, has run for a second.
+THEN: The reading is -L dB within 0.3 dB.
+RATIONALE: >>>
+The reading is the user's measure of level, so it is stated against a signal whose level is
+known. The 0.3 dB is this project's own: it is the standard's tolerance across frequency (2.3),
+taken for level too.
+<<<
+
+[REQUIREMENT]
+UID: MON-002
+TITLE: Bursts
+KIND: Promise
+STATUS: Proposed
+WHEN: >>>
+An isolated burst of sine at full scale follows silence: 5 kHz for 100, 10, 5 or 1.5 ms, or
+10 kHz for 0.5 ms.
+<<<
+THEN: >>>
+The highest reading the burst gives is below the steady reading of the same sine by 0 dB within
+0.5, 2 dB within 0.5, 4 dB within 0.75, 9 dB within 1.0 and 17 dB within 2.0.
+<<<
+RATIONALE: >>>
+This is what makes the meter a programme meter: it reads a short peak low by a known amount.
+The table is the standard's (3.1, Table 2), which gives the shortest burst at 10 kHz so that it
+holds five cycles.
+<<<
+
+[REQUIREMENT]
+UID: MON-003
+TITLE: The return
+KIND: Promise
+STATUS: Proposed
+WHEN: A 1 kHz sine at its steady reading is removed.
+THEN: >>>
+The reading falls 24 dB in 2.8 s within 0.3 s, at a constant rate: each 6 dB of the fall takes
+0.7 s within 0.1 s.
+<<<
+RATIONALE: >>>
+A slow return lets the eye catch a peak. The 24 dB in 2.8 s is the standard's (3.10), which asks
+that the speed be "approximately constant"; the 0.1 s is this project's own measure of that.
+<<<
+
+[REQUIREMENT]
+UID: MON-004
+TITLE: Across frequency
+KIND: Promise
+STATUS: Proposed
+WHEN: A sine at half of full scale has run for a second, at a frequency from 5 Hz to 16 kHz.
+THEN: >>>
+From 31.5 Hz to 16 kHz its reading is that of 1 kHz within 0.3 dB; from 12 Hz to 31.5 Hz within
+2 dB; and below 12 Hz it is no higher than at 12 Hz and falls as the frequency does.
+<<<
+RATIONALE: >>>
+The standard's amplitude-frequency response (2.3). Its clause on the response above 16 kHz is
+left out: at 48,000 frames a second nothing above 24 kHz arrives.
+<<<
+
+[REQUIREMENT]
+UID: MON-005
+TITLE: A constant offset
+KIND: Promise
+STATUS: Proposed
+WHEN: A constant offset of up to half of full scale has been present for 12 s.
+THEN: >>>
+Alone it reads the floor, and a 1 kHz sine added to it, the sum within full scale, reads as the
+sine alone does (MON-001).
+<<<
+RATIONALE: >>>
+A converter's offset is not programme, and a meter that read it would hide a quiet signal. The
+figures are this project's own; 12 s is the return (MON-003) from half of full scale to the
+floor, with a margin.
+<<<
+
+[REQUIREMENT]
+UID: MON-006
+TITLE: Either polarity
+KIND: Promise
+STATUS: Proposed
+WHEN: >>>
+A 1 kHz sine whose half-waves of one polarity are clipped to a quarter of their height, its
+mean removed, has run for a second; and the same signal inverted.
+<<<
+THEN: The two steady readings differ by at most 0.5 dB.
+RATIONALE: The standard's reversibility error (2.4): programme is not symmetrical.
+
+[REQUIREMENT]
+UID: MON-007
+TITLE: The floor
+KIND: Promise
+STATUS: Proposed
+WHEN: A reading is given, from reset onward.
+THEN: >>>
+It is a whole number of hundredths of a dB, -9,000 or more. A level below the
+floor reads the floor, and so does every reading from reset until a signal arrives.
+<<<
+RATIONALE: >>>
+Silence has no level in dB, so the reader is given a least value it can test for. The figures
+are this project's own: -90 dB is the size of one step of a 16-bit sample.
+<<<
+
+[REQUIREMENT]
+UID: MON-008
+TITLE: The report
+KIND: Promise
+STATUS: Proposed
+WHEN: The monitor has measured a period, and another thread asks for the reading.
+THEN: >>>
+A reading is posted at the end of each period. The thread that asks is given the newest reading
+posted, whole, or is told that there is none since it last asked; it never waits, and the
+monitor never waits for it.
+<<<
+RATIONALE: >>>
+A display redraws at its own pace and wants the newest value, not every value. The period is
+this project's own: 10 ms is the standard's integration time, and no display shows more.
+<<<
+
+[REQUIREMENT]
+UID: MON-009
+TITLE: The interrupt
+KIND: Promise
+STATUS: Proposed
+WHEN: The interrupt hands over a block, whatever the measuring thread is doing.
+THEN: >>>
+The hand-over takes a number of steps fixed by the block's size. It does not wait, take a lock
+or allocate.
+<<<
+RATIONALE: >>>
+An interrupt that waits on a thread can miss its deadline, and the converter's next block
+overwrites this one.
+<<<
+
+[REQUIREMENT]
+UID: MON-010
+TITLE: Fixed memory
+KIND: Promise
+STATUS: Proposed
+WHEN: The monitor is linked into an image.
+THEN: >>>
+Its code calls no allocator, throws nothing and uses no run-time type information; all its
+memory has a size fixed when it is compiled.
+<<<
+RATIONALE: >>>
+The targets it is for have no heap to spare and are built without exceptions. A scan of the
+linked image holds the first of these, where a review would have to be repeated.
+<<<
+
+[REQUIREMENT]
+UID: MON-011
+TITLE: Blocks lost
+KIND: Limit
+STATUS: Proposed
+WHEN: The measuring thread does not run for more than 8 ms, so that 8 blocks wait.
+THEN: >>>
+The interrupt drops each further block whole and counts it. Each reading carries the count of
+blocks dropped since reset. The frames that do arrive are measured as if they were adjacent, so
+a reading across a gap may be low or high.
+<<<
+RATIONALE: >>>
+The queue is of a fixed size (MON-010) and the interrupt cannot wait (MON-009), so what does
+not fit is lost; the count tells the reader that a reading is not to be trusted. The 8 blocks
+are this project's own.
+<<<
+
+[REQUIREMENT]
+UID: MON-012
+TITLE: Not a peak detector
+KIND: Limit
+STATUS: Proposed
+WHEN: A transient is shorter than 0.5 ms.
+THEN: >>>
+It reads more than 15 dB below its peak, by an amount this document does not state. The
+monitor does not detect overload.
+<<<
+RATIONALE: >>>
+A programme meter reads short peaks low by design (MON-002, whose shortest burst may read 15 to
+19 dB low). A user who needs the largest sample needs a different meter.
+<<<
+
+[REQUIREMENT]
+UID: MON-013
+TITLE: Low levels
+KIND: Limit
+STATUS: Proposed
+WHEN: A 1 kHz sine has its peaks more than 40 dB below full scale.
+THEN: >>>
+From 40 to 60 dB below, its steady reading is its level within 1 dB. Further down this
+document states nothing but that the reading does not rise as the level falls.
+<<<
+RATIONALE: >>>
+A 16-bit sample has few steps left at these levels, and the arithmetic after it adds its own
+rounding. The figures are this project's own and are provisional: the detailed design measures
+them, and this requirement then states what was measured.
+<<<
