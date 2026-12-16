@@ -36,6 +36,11 @@ words = 900
 why = "a model file is read whole"
 
 [[budget]]
+glob = "example/design/*.md"
+words = 2000
+why = "a design is reviewed in one sitting, its cells beside it (check_design.py caps those)"
+
+[[budget]]
 glob = "CLAUDE.md"
 words = 600
 why = "an agent reads it at every start, and the maintainer keeps it"

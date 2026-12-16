@@ -38,6 +38,8 @@ jobs:
         run: |
           tools/fetch_opensysml.sh "$RUNNER_TEMP/opensysml" | tail -1 >> "$GITHUB_ENV"
           PROCESSTAP_OPENSYSML="$RUNNER_TEMP/opensysml/sysml" python3 tools/check_model.py
+      - name: The design's units agree with the model, and its numbers are its cells'
+        run: python3 tools/check_design.py
       - name: The book builds, whole, with every link resolved
         run: |
           (cd book && npm ci)

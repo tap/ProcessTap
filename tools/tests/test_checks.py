@@ -13,6 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import check_banners  # noqa: E402
 import check_book  # noqa: E402
 import check_budgets  # noqa: E402
+import check_design  # noqa: E402
 import check_model  # noqa: E402
 
 
@@ -244,6 +245,126 @@ class Model(unittest.TestCase):
     def test_a_quoted_include_is_read_and_an_angled_one_is_not(self):
         self.assertEqual(check_model.includes('#include "a/b.h"\n  # include "c.h"\n#include <d.h>\n'),
                          ["a/b.h", "c.h"])
+
+
+
+class Design(Tree):
+    MODEL = """package P {
+    part def Filter { /* part def Ghost { */
+        @Owns { paths = "example/include/filter.h"; }
+    }
+    part def Meter {
+        @Owns { paths = ("example/include/meter.h", "example/include/reading.h"); }
+    }
+    part def Whole {
+        part filter : Filter;
+        part meter : Meter;
+        satisfy 'MON-001' by meter;
+        satisfy 'MON-002' by filter;
+    }
+}
+"""
+    GOOD = """# A design
+
+## 1. Where it sits
+
+## 2. The units
+
+<a id="MON-U01"></a>
+### The filter (MON-U01)
+- Part: `Filter`
+- Where: `example/include/filter.h`
+- Answers: MON-002
+
+<a id="MON-U02"></a>
+### The meter (MON-U02)
+- Part: `Meter`
+- Where: `example/include/meter.h`,
+  `example/include/reading.h`
+- Answers: MON-001
+
+## 3. The design and why
+
+```python
+# @design(MON-U01)
+K = 3
+print("K =", K)
+```
+
+```output
+K = 3
+```
+
+```python
+# @design(MON-U01, MON-U02)
+TWICE = 2 * K
+```
+
+## 4. What the model measures
+
+## 5. Its limits
+
+## 6. What is open
+"""
+
+    def run_check(self, text, write=False):
+        self.write(check_design.MODEL, self.MODEL)
+        path = self.root / self.write("example/design/d.md", text)
+        return check_design.check(path, self.root, write)
+
+    def assert_fails(self, text, expected):
+        failures = self.run_check(text)
+        self.assertEqual(len(failures), 1, failures)
+        self.assertIn(expected, failures[0])
+
+    def test_a_design_that_agrees_passes(self):
+        self.assertEqual(self.run_check(self.GOOD), [])
+
+    def test_a_section_missing_or_out_of_order_fails(self):
+        self.assert_fails(self.GOOD.replace("## 5. Its limits\n", ""), "its sections are")
+
+    def test_a_number_the_cells_do_not_print_fails(self):
+        self.assert_fails(self.GOOD.replace("K = 3\n```", "K = 4\n```"), "does not print its output block")
+
+    def test_a_cell_that_prints_with_no_output_block_fails(self):
+        self.assert_fails(self.GOOD.replace("\n```output\nK = 3\n```\n", ""), "no output block follows")
+
+    def test_a_cell_that_fails_is_a_failure(self):
+        self.assert_fails(self.GOOD.replace("TWICE = 2 * K", "TWICE = 2 * J"), "NameError")
+
+    def test_a_cell_with_no_unit_or_an_unknown_one_fails(self):
+        self.assert_fails(self.GOOD.replace("# @design(MON-U01)\n", "# the constant\n"), "does not open with")
+        self.assert_fails(self.GOOD.replace("@design(MON-U01)", "@design(MON-U01, MON-U09)"), "MON-U09")
+
+    def test_a_unit_with_no_cell_fails(self):
+        self.assert_fails(self.GOOD.replace("@design(MON-U01, MON-U02)", "@design(MON-U01)"), "MON-U02 has no cell")
+
+    def test_a_unit_of_no_part_or_a_file_the_part_does_not_own_fails(self):
+        self.assert_fails(self.GOOD.replace("- Part: `Filter`", "- Part: `Ghost`"), "not a part def")
+        self.assert_fails(self.GOOD.replace("`example/include/filter.h`", "`example/include/meter.h`"), "owns")
+
+    def test_the_units_answer_exactly_what_the_model_gives_their_part(self):
+        self.assert_fails(self.GOOD.replace("- Answers: MON-002", "- Answers: MON-002, MON-003"),
+                          "the model does not give")
+        failures = self.run_check(self.GOOD.replace("- Answers: MON-001", "- Answers: none"))
+        self.assertTrue(any("no unit of it answers" in f for f in failures), failures)
+
+    def test_a_malformed_unit_fails(self):
+        self.assert_fails(self.GOOD.replace("### The filter (MON-U01)", "### The filter"), "heading")
+        failures = self.run_check(self.GOOD.replace("- Where: `example/include/filter.h`\n", ""))
+        self.assertTrue(any("no '- Where:' item" in f for f in failures), failures)
+
+    def test_cells_longer_than_one_sitting_fail(self):
+        long = self.GOOD.replace("TWICE = 2 * K", "TWICE = 2 * K\n" + "TWICE += 1\n" * check_design.CELL_LINES)
+        self.assert_fails(long, "lines, over")
+
+    def test_write_makes_the_output_blocks_the_check_then_accepts(self):
+        stale = self.GOOD.replace("K = 3\n```", "K = 4\n```").replace("TWICE = 2 * K", "print(2 * K)")
+        self.assertEqual(self.run_check(stale, write=True), [])
+        written = (self.root / "example/design/d.md").read_text(encoding="utf-8")
+        self.assertIn("```output\nK = 3\n```", written)
+        self.assertIn("```output\n6\n```", written)
+        self.assertEqual(self.run_check(written), [])
 
 
 if __name__ == "__main__":

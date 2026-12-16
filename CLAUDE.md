@@ -33,7 +33,7 @@ product is sized and shaped for a human to review, and CI holds it against its n
   The banner is `Copyright 2026 Timothy Place`: `<!-- ... -->` in Markdown, `//` in C and C++,
   `#` in Python and CMake.
 - The book, the tools and the example serve C and C++ projects only. The tools themselves are
-  Python, each one file with no dependency, so a reader can copy one as it stands.
+  Python, each one file with no dependency, so a reader can copy one as it stands. The example is C++17.
 
 ## Checks
 
@@ -46,9 +46,10 @@ strictdoc export --formats html --output-dir /tmp/requirements example/requireme
                                                # the requirements parse (tools/strictdoc/requirements.txt)
 tools/fetch_opensysml.sh DIR                   # the pinned validator; prints PROCESSTAP_OPENSYSML=...
 python3 tools/check_model.py                   # the model is valid and agrees with the tree
+python3 tools/check_design.py                  # a design's units against the model, its numbers against its cells
 ```
 
-CI runs all six on every pull request (`.github/workflows/gates.yml`). A new Markdown file
+CI runs all seven on every pull request (`.github/workflows/gates.yml`). A new Markdown file
 needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`.
 
 ## Git
