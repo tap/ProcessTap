@@ -1,0 +1,4 @@
+# Copyright 2026 Timothy Place
+__pycache__/
+_build/
+node_modules/

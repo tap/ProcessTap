@@ -1,0 +1,174 @@
+# Copyright 2026 Timothy Place
+"""The checks' own battery: each is shown to fail on the defect it is there for.
+
+    python3 -m unittest discover -s tools/tests
+"""
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
+import check_banners  # noqa: E402
+import check_book  # noqa: E402
+import check_budgets  # noqa: E402
+
+
+class Tree(unittest.TestCase):
+    def setUp(self):
+        self.holder = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.holder.name)
+
+    def tearDown(self):
+        self.holder.cleanup()
+
+    def write(self, name: str, text: str) -> str:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return name
+
+
+class Budgets(Tree):
+    TABLE = {"cover": ["**/*.md"],
+             "budget": [{"glob": "book/[0-9]*.md", "words": 5, "why": "short"},
+                        {"glob": "**/README.md", "words": 3}]}
+
+    def run_check(self, files, table=None):
+        return check_budgets.check(self.root, table or self.TABLE, files)
+
+    def test_a_file_within_its_budget_passes_and_is_measured(self):
+        files = [self.write("book/01-a.md", "one two three four five"),
+                 self.write("README.md", "one two three")]
+        failures, measured = self.run_check(files)
+        self.assertEqual(failures, [])
+        self.assertEqual(measured, ["book/01-a.md: 5 of 5 words", "README.md: 3 of 3 words"])
+
+    def test_one_word_over_fails_with_the_reason(self):
+        files = [self.write("book/01-a.md", "one two three four five six"),
+                 self.write("README.md", "one")]
+        failures, _ = self.run_check(files)
+        self.assertEqual(failures, ["book/01-a.md: 6 words, above its budget of 5 (short)"])
+
+    def test_a_covered_file_with_no_budget_fails(self):
+        files = [self.write("book/01-a.md", "one"), self.write("README.md", "one"),
+                 self.write("docs/long.md", "word " * 9000)]
+        failures, _ = self.run_check(files)
+        self.assertEqual(failures, ["docs/long.md: no budget names it"])
+
+    def test_a_file_outside_the_cover_is_left_alone(self):
+        files = [self.write("book/01-a.md", "one"), self.write("README.md", "one"),
+                 self.write("src/a.c", "word " * 9000)]
+        self.assertEqual(self.run_check(files)[0], [])
+
+    def test_a_budget_that_matches_nothing_fails(self):
+        failures, _ = self.run_check([self.write("README.md", "one")])
+        self.assertEqual(failures, ["budget 'book/[0-9]*.md' matches no file"])
+
+    def test_no_budget_at_all_fails(self):
+        self.assertEqual(len(self.run_check([], {"cover": ["**/*.md"]})[0]), 1)
+
+    def test_a_budget_without_a_count_fails(self):
+        table = {"budget": [{"glob": "*.md"}]}
+        self.assertEqual(len(self.run_check([self.write("README.md", "one")], table)[0]), 1)
+
+    def test_the_first_matching_budget_is_the_files(self):
+        table = {"budget": [{"glob": "docs/README.md", "words": 1},
+                            {"glob": "**/README.md", "words": 9}]}
+        files = [self.write("docs/README.md", "one two"), self.write("README.md", "one two")]
+        failures, _ = self.run_check(files, table)
+        self.assertEqual(failures, ["docs/README.md: 2 words, above its budget of 1"
+                                    " (no reason stated)"])
+
+    def test_code_comments_and_punctuation_are_not_words(self):
+        text = "<!-- a banner\nof two lines -->\none two - |---|\n```sh\nmany words here\n```\nthree"
+        self.assertEqual(check_budgets.words(check_budgets.prose(text)), 3)
+
+    def test_a_longer_fence_holds_a_shorter_one(self):
+        text = "one\n````md\n```\nstill code\n```\n````\ntwo"
+        self.assertEqual(check_budgets.words(check_budgets.prose(text)), 2)
+
+    def test_a_star_stays_inside_one_folder(self):
+        self.assertTrue(check_budgets.glob_regex("book/*.md").match("book/a.md"))
+        self.assertFalse(check_budgets.glob_regex("book/*.md").match("book/x/a.md"))
+        self.assertTrue(check_budgets.glob_regex("**/README.md").match("README.md"))
+        self.assertTrue(check_budgets.glob_regex("**/README.md").match("a/b/README.md"))
+        self.assertFalse(check_budgets.glob_regex("**/README.md").match("a/NOTREADME.md"))
+
+
+class Banners(Tree):
+    def run_check(self, files):
+        return check_banners.check(self.root, files, "Timothy Place")
+
+    def test_each_languages_banner_passes(self):
+        files = [self.write("a.md", "<!-- Copyright 2026 Timothy Place -->\n\n# A\n"),
+                 self.write("a.py", "#!/usr/bin/env python3\n# Copyright 2026 Timothy Place\n"),
+                 self.write("a.h", "/// @file\n//\n// Copyright 2026 Timothy Place\n"),
+                 self.write("a.c", "// Copyright 2027 Timothy Place\n"),
+                 self.write("CMakeLists.txt", "# Copyright 2026 Timothy Place\n"),
+                 self.write("a.yml", "# Copyright 2026 Timothy Place\n")]
+        self.assertEqual(self.run_check(files), ([], []))
+
+    def test_a_missing_banner_fails(self):
+        failures, _ = self.run_check([self.write("a.md", "# A\n")])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("a.md: no '<!-- Copyright <year> Timothy Place -->'", failures[0])
+
+    def test_a_banner_below_the_third_line_fails(self):
+        text = "#\n#\n#\n# Copyright 2026 Timothy Place\n"
+        self.assertEqual(len(self.run_check([self.write("a.py", text)])[0]), 1)
+
+    def test_another_holder_or_another_languages_comment_fails(self):
+        files = [self.write("a.py", "# Copyright 2026 Someone Else\n"),
+                 self.write("b.py", "// Copyright 2026 Timothy Place\n"),
+                 self.write("c.py", "# Copyright 2026 Timothy Place and others\n")]
+        self.assertEqual(len(self.run_check(files)[0]), 3)
+
+    def test_a_licence_file_fails(self):
+        for name in ("LICENSE", "LICENCE.md", "COPYING", "docs/license.txt"):
+            failures, _ = self.run_check([self.write(name, "text\n")])
+            self.assertEqual(failures, [f"{name}: a licence file, and no licence is chosen"])
+
+    def test_a_licence_identifier_fails(self):
+        text = "# Copyright 2026 Timothy Place\n# SPDX-" + "License-Identifier: MIT\n"
+        failures, _ = self.run_check([self.write("a.py", text)])
+        self.assertEqual(failures,
+                         ["a.py: carries a licence identifier, and no licence is chosen"])
+
+    def test_a_kind_it_does_not_know_is_listed_not_passed(self):
+        self.assertEqual(self.run_check([self.write("a.png", "x")]), ([], ["a.png"]))
+
+
+class Book(unittest.TestCase):
+    def test_a_chapter_the_table_leaves_out_fails(self):
+        named = check_book.toc_files("project:\n  toc:\n    - file: 01-a.md\n")
+        self.assertEqual(named, ["01-a.md"])
+        self.assertEqual(check_book.check_toc(["01-a.md"], named, {"01-a.md", "myst.yml"}), [])
+        self.assertEqual(check_book.check_toc(["01-a.md", "02-b.md"], named, {"01-a.md", "02-b.md"}),
+                         ["02-b.md: a chapter the table of contents does not name"])
+
+    def test_a_table_entry_with_no_file_or_named_twice_fails(self):
+        self.assertEqual(check_book.check_toc([], ["09-z.md"], set()),
+                         ["09-z.md: named in the table of contents and not there"])
+        self.assertEqual(check_book.check_toc(["01-a.md"], ["01-a.md", "01-a.md"], {"01-a.md"}),
+                         ["01-a.md: named 2 times in the table of contents"])
+
+    def test_a_link_to_a_file_that_is_not_tracked_fails(self):
+        tracked = {"book/01-a.md", "book/02-b.md", "docs/statement.md"}
+        good = ("[b](02-b.md) [s](../docs/statement.md#plan) [w](https://example.org/x.md)"
+                " [here](#anchor) `[code](no.md)`\n```\n[fenced](no.md)\n```\n")
+        self.assertEqual(check_book.check_links("book/01-a.md", good, tracked), [])
+        self.assertEqual(check_book.check_links("book/01-a.md", "a\n[x](03-c.md)", tracked),
+                         ["book/01-a.md:2: links to 03-c.md, which is not a tracked file"])
+        self.assertEqual(len(check_book.check_links("book/01-a.md", "[x](../../out.md)", tracked)), 1)
+
+    def test_a_warning_an_error_or_a_failed_exit_fails_the_build(self):
+        self.assertEqual(check_book.check_build(0, "Built 01-a.md in 28 ms.\nExported MD\n"), [])
+        self.assertEqual(len(check_book.check_build(0, "\u26a0\ufe0f  01-a.md No target for x")), 1)
+        self.assertEqual(len(check_book.check_build(0, "\u26d4\ufe0f 01-a.md unknown role: x")), 1)
+        self.assertEqual(check_book.check_build(3, ""), ["myst build exited with 3"])
+
+
+if __name__ == "__main__":
+    unittest.main()

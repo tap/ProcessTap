@@ -1,0 +1,40 @@
+# Copyright 2026 Timothy Place
+#
+# The repository's own gates: what the book tells its reader to check, this repository checks.
+name: Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: Budgets, banners and the book
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - name: The checks' own battery
+        run: python3 -m unittest discover -s tools/tests -v
+      - name: Length budgets
+        run: python3 tools/check_budgets.py
+      - name: Banners, and no licence
+        run: python3 tools/check_banners.py
+      - name: The requirements parse
+        run: |
+          python3 -m venv "$RUNNER_TEMP/strictdoc"
+          "$RUNNER_TEMP/strictdoc/bin/pip" install --quiet -r tools/strictdoc/requirements.txt
+          "$RUNNER_TEMP/strictdoc/bin/strictdoc" export --formats html \
+            --output-dir "$RUNNER_TEMP/requirements" example/requirements
+      - name: The book builds, whole, with every link resolved
+        run: |
+          (cd book && npm ci)
+          python3 tools/check_book.py

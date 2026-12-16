@@ -1,0 +1,13 @@
+# Copyright 2026 Timothy Place
+version: 1
+project:
+  title: ProcessTap
+  description: >-
+    Requirements, architecture and detailed design sized for the person who decides, with
+    evidence for Automotive SPICE 4.0 at capability level 2.
+  copyright: 2026 Timothy Place
+  toc:
+    - file: 01-the-scarce-resource.md
+  exports:
+    - format: md
+      output: _build/book.md

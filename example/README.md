@@ -1,3 +1,15 @@
 <!-- Copyright 2026 Timothy Place -->
 
-Nothing here yet. See `docs/statement.md`.
+# The example: a signal level monitor
+
+It is built in the book's order, so what is here is what has been written so far.
+
+| Work product | Where | State |
+|---|---|---|
+| Requirements | `requirements/monitor.sdoc`, in the grammar `requirements/monitor.sgra` | 13, each Proposed until the maintainer accepts it |
+| Architecture model | | not yet written |
+| Detailed design | | not yet written |
+| Code and tests | | not yet written |
+
+The meter's figures are those of EBU Tech 3205-E (second edition, 1979), normal mode. A
+requirement's rationale names the clause, or says that the figure is this project's own.

@@ -32,7 +32,22 @@ product is sized and shaped for a human to review, and CI holds it against its n
 - **No license is chosen yet.** Add no license file and no SPDX or other license identifier.
   The banner is `Copyright 2026 Timothy Place`: `<!-- ... -->` in Markdown, `//` in C and C++,
   `#` in Python and CMake.
-- C and C++ only, in the tools and the example.
+- The book, the tools and the example serve C and C++ projects only. The tools themselves are
+  Python, each one file with no dependency, so a reader can copy one as it stands.
+
+## Checks
+
+```sh
+python3 -m unittest discover -s tools/tests    # the checks' own battery
+python3 tools/check_budgets.py                 # budgets.toml: every Markdown file has a budget
+python3 tools/check_banners.py                 # the banner, and no licence
+(cd book && npm ci) && python3 tools/check_book.py   # the book builds, whole, links resolved
+strictdoc export --formats html --output-dir /tmp/requirements example/requirements
+                                               # the requirements parse (tools/strictdoc/requirements.txt)
+```
+
+CI runs all five on every pull request (`.github/workflows/gates.yml`). A new Markdown file
+needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`.
 
 ## Git
 
