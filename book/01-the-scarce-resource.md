@@ -14,7 +14,7 @@ the chapters that follow.
 ## The case that taught it
 
 Look at the sizes and the counts in this section. They are what one maintainer was asked to
-read, and what the checks reported while he was not reading.
+read, and what the checks reported while they were not reading.
 
 The case is catenae, an audio signal processing library in C++ for embedded targets. One
 maintainer decides; agents wrote most of its requirements, designs, tests and records. The
@@ -32,7 +32,7 @@ tooling".
 
 **A model that said nothing was wrong.** The architecture model is a text file that names the
 library's parts, the files each part owns and what each may depend on. A script checks it in
-CI. Within weeks the model was stale against the code: it described one filter with three
+CI. At the review the model was stale against the code: it described one filter with three
 parameters where the code had four, and it lacked two kinds of port the code had. The script
 reported 0 failures. The model also covered about a quarter of the library. Of 184 files it
 could have owned, 136 were owned by no part, and the diagrams drawn from it presented the slice
@@ -102,8 +102,8 @@ review was to rewrite the long one in the short one's shape, at about 9,000 word
 book holds itself to the same rule: a chapter is at most 2,500 words.
 
 **2. Neighbours.** Attention is not spent on consistency. A work product is compared by a check
-with the ones beside it, and what no check reads goes stale. Catenae's model went stale within
-weeks because no check compared a part with the parameters and ports of its code, and its
+with the ones beside it, and what no check reads goes stale. Catenae's model went stale
+because no check compared a part with the parameters and ports of its code, and its
 diagrams misled because no check asked whether every file had an owner. A check that reports 0
 failures tells you only about what it reads.
 
