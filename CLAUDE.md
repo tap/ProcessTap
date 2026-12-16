@@ -44,9 +44,11 @@ python3 tools/check_banners.py                 # the banner, and no licence
 (cd book && npm ci) && python3 tools/check_book.py   # the book builds, whole, links resolved
 strictdoc export --formats html --output-dir /tmp/requirements example/requirements
                                                # the requirements parse (tools/strictdoc/requirements.txt)
+tools/fetch_opensysml.sh DIR                   # the pinned validator; prints PROCESSTAP_OPENSYSML=...
+python3 tools/check_model.py                   # the model is valid and agrees with the tree
 ```
 
-CI runs all five on every pull request (`.github/workflows/gates.yml`). A new Markdown file
+CI runs all six on every pull request (`.github/workflows/gates.yml`). A new Markdown file
 needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`.
 
 ## Git

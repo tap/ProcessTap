@@ -24,7 +24,7 @@ HOLDER = "Timothy Place"
 COMMENT = {
     ".md": "<!-- {} -->",
     ".c": "// {}", ".h": "// {}", ".cpp": "// {}", ".hpp": "// {}",
-    ".py": "# {}", ".cmake": "# {}", ".txt": "# {}", ".toml": "# {}", ".yml": "# {}", ".yaml": "# {}",
+    ".sysml": "// {}", ".sh": "# {}", ".py": "# {}", ".cmake": "# {}", ".txt": "# {}", ".toml": "# {}", ".yml": "# {}", ".yaml": "# {}",
 }
 NAMED = {"CMakeLists.txt": "# {}", ".gitignore": "# {}"}
 LICENCE_FILE = re.compile(r"(?i)^(licen[cs]e|copying|unlicense)(\.|$)")
