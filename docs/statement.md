@@ -90,7 +90,7 @@ for every row. An assessor has not read it, and the VDA Guidelines have not been
 
 ## The example
 
-A signal level monitor of four parts. Samples arrive from an interrupt through a lock-free
+A signal level monitor of four parts, in C++17. Samples arrive from an interrupt through a lock-free
 queue; a weighting filter and a meter with attack and release measure them; a mailbox reports
 the level to another thread. A few hundred lines, cribbed from catenae's `handoff`, `biquad`,
 `ppm_meter` and `mailbox`. It is small enough to read whole and still has requirements with
