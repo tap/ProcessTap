@@ -34,6 +34,10 @@ jobs:
           "$RUNNER_TEMP/strictdoc/bin/pip" install --quiet -r tools/strictdoc/requirements.txt
           "$RUNNER_TEMP/strictdoc/bin/strictdoc" export --formats html \
             --output-dir "$RUNNER_TEMP/requirements" example/requirements
+      - name: The architecture model is valid and agrees with the tree
+        run: |
+          tools/fetch_opensysml.sh "$RUNNER_TEMP/opensysml" | tail -1 >> "$GITHUB_ENV"
+          PROCESSTAP_OPENSYSML="$RUNNER_TEMP/opensysml/sysml" python3 tools/check_model.py
       - name: The book builds, whole, with every link resolved
         run: |
           (cd book && npm ci)

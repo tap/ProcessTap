@@ -13,6 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import check_banners  # noqa: E402
 import check_book  # noqa: E402
 import check_budgets  # noqa: E402
+import check_model  # noqa: E402
 
 
 class Tree(unittest.TestCase):
@@ -168,6 +169,81 @@ class Book(unittest.TestCase):
         self.assertEqual(len(check_book.check_build(0, "\u26a0\ufe0f  01-a.md No target for x")), 1)
         self.assertEqual(len(check_book.check_build(0, "\u26d4\ufe0f 01-a.md unknown role: x")), 1)
         self.assertEqual(check_book.check_build(3, ""), ["myst build exited with 3"])
+
+
+class Model(unittest.TestCase):
+    """Checks 2 to 5 on facts given by hand; check 1 and the reader run in CI on the model."""
+
+    def facts(self, owns, planned=(), dependencies=(), satisfied=None, used=None):
+        facts = check_model.Facts([])
+        facts.owns = dict(owns)
+        facts.planned = set(planned)
+        facts.dependencies = sorted(dependencies)
+        facts.used = set(owns) if used is None else set(used)
+        facts.satisfied = {"R-1": {"A"}} if satisfied is None else satisfied
+        return facts
+
+    def run_check(self, facts, tracked, edges=()):
+        return check_model.check(facts, set(tracked), ["R-1"], set(edges), top="Top")
+
+    def test_a_written_tree_that_agrees_passes(self):
+        facts = self.facts({"Top": ["example/include/t.h"], "A": ["example/include/a.h"]},
+                           dependencies=[("Top", "A")])
+        edges = [("example/include/t.h", "example/include/a.h")]
+        self.assertEqual(self.run_check(facts, ["example/include/t.h", "example/include/a.h"], edges), [])
+
+    def test_a_planned_part_needs_no_file_and_no_include(self):
+        facts = self.facts({"Top": ["example/include/t.h"], "A": ["example/include/a.h"]},
+                           planned=["Top", "A"], dependencies=[("Top", "A")])
+        self.assertEqual(self.run_check(facts, []), [])
+
+    def test_a_file_no_part_owns_or_two_own_fails(self):
+        facts = self.facts({"A": ["example/include/a.h"], "B": ["example/include/a.h"]})
+        failures = self.run_check(facts, ["example/include/a.h", "example/src/stray.c", "README.md"])
+        self.assertEqual(failures, ["example/include/a.h: owned by A and by B",
+                                    "example/src/stray.c: no part owns it"])
+
+    def test_a_path_that_is_not_there_fails_unless_planned(self):
+        facts = self.facts({"A": ["example/include/a.h"]})
+        self.assertEqual(self.run_check(facts, []),
+                         ["A: owns example/include/a.h, which is not a tracked file, and is not @Planned"])
+
+    def test_a_planned_part_whose_file_is_written_fails(self):
+        facts = self.facts({"A": ["example/include/a.h"]}, planned=["A"])
+        self.assertEqual(self.run_check(facts, ["example/include/a.h"]),
+                         ["A: is @Planned, and example/include/a.h is written"])
+
+    def test_an_include_with_no_dependency_fails(self):
+        facts = self.facts({"A": ["example/include/a.h"], "B": ["example/include/b.h"]})
+        tracked = ["example/include/a.h", "example/include/b.h"]
+        self.assertEqual(self.run_check(facts, tracked, [(tracked[0], tracked[1])]),
+                         ["example/include/a.h includes example/include/b.h: no dependency from A to B"])
+
+    def test_a_dependency_no_include_uses_fails_once_both_are_written(self):
+        facts = self.facts({"A": ["example/include/a.h"], "B": ["example/include/b.h"]},
+                           dependencies=[("A", "B")])
+        self.assertEqual(self.run_check(facts, ["example/include/a.h", "example/include/b.h"]),
+                         ["dependency from A to B: no file of A includes one of B"])
+
+    def test_a_requirement_no_part_satisfies_and_a_satisfy_of_none_fail(self):
+        facts = self.facts({"A": ["example/include/a.h"]}, satisfied={"R-9": {"A"}})
+        self.assertEqual(self.run_check(facts, ["example/include/a.h"]),
+                         ["R-1: no part satisfies it",
+                          "a satisfy names R-9, which the document does not hold"])
+
+    def test_a_part_with_files_that_nothing_uses_fails(self):
+        facts = self.facts({"A": ["example/include/a.h"]}, used=[])
+        self.assertEqual(self.run_check(facts, ["example/include/a.h"]),
+                         ["A: owns files and is used nowhere under Top"])
+
+    def test_the_requirements_package_is_written_from_the_document(self):
+        found = check_model.requirements_of("UID: R-1\nTITLE: One\nKIND: Promise\n\nUID: R-2\nTITLE: Two\n")
+        self.assertEqual(found, [("R-1", "One"), ("R-2", "Two")])
+        self.assertIn("    requirement <'R-2'> 'Two';", check_model.requirements_sysml(found))
+
+    def test_a_quoted_include_is_read_and_an_angled_one_is_not(self):
+        self.assertEqual(check_model.includes('#include "a/b.h"\n  # include "c.h"\n#include <d.h>\n'),
+                         ["a/b.h", "c.h"])
 
 
 if __name__ == "__main__":

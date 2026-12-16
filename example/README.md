@@ -7,7 +7,7 @@ It is built in the book's order, so what is here is what has been written so far
 | Work product | Where | State |
 |---|---|---|
 | Requirements | `requirements/monitor.sdoc`, in the grammar `requirements/monitor.sgra` | 13, each Proposed until the maintainer accepts it |
-| Architecture model | | not yet written |
+| Architecture model | `model/monitor.sysml`; `model/requirements.sysml` is generated | five parts, each planned: no file of theirs is written |
 | Detailed design | | not yet written |
 | Code and tests | | not yet written |
 

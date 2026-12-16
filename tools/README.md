@@ -9,6 +9,7 @@ another repository as it stands. Each says in its opening comment what it holds 
 |---|---|---|
 | `check_budgets.py` | A work product's length in words, and that every covered file has a budget | `budgets.toml` at the root |
 | `check_book.py` | Every chapter is in the table of contents, its links to files resolve, and MyST builds it with no warning | `book/myst.yml` |
+| `check_model.py` | The architecture model is valid, every file has one owning part, includes follow the model's dependencies and every dependency is used, every requirement is satisfied by a part | `example/model/`, OpenSysML from `fetch_opensysml.sh` |
 | `check_banners.py` | The copyright banner in each source and page, and that no licence is named | `--holder` |
 
 ```sh
