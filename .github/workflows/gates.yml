@@ -28,6 +28,12 @@ jobs:
         run: python3 tools/check_budgets.py
       - name: Banners, and no licence
         run: python3 tools/check_banners.py
+      - name: The requirements parse
+        run: |
+          python3 -m venv "$RUNNER_TEMP/strictdoc"
+          "$RUNNER_TEMP/strictdoc/bin/pip" install --quiet -r tools/strictdoc/requirements.txt
+          "$RUNNER_TEMP/strictdoc/bin/strictdoc" export --formats html \
+            --output-dir "$RUNNER_TEMP/requirements" example/requirements
       - name: The book builds, whole, with every link resolved
         run: |
           (cd book && npm ci)

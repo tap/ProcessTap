@@ -3,7 +3,7 @@
 # The length budgets tools/check_budgets.py holds. A file takes the first budget whose glob
 # matches it, and every file `cover` names must match one: what no budget reads is refused.
 
-cover = ["**/*.md"]
+cover = ["**/*.md", "**/*.sdoc"]
 
 [[budget]]
 glob = "book/[0-9]*.md"
@@ -19,6 +19,11 @@ why = "the plan on one page; it stands at 1,145 and may not grow"
 glob = "docs/aspice-mapping-draft.md"
 words = 2500
 why = "an appendix is held to a chapter's limit"
+
+[[budget]]
+glob = "example/requirements/*.sdoc"
+words = 1500
+why = "the requirements of one component are accepted in one sitting"
 
 [[budget]]
 glob = "CLAUDE.md"
