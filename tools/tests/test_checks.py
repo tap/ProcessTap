@@ -88,11 +88,28 @@ class Budgets(Tree):
 
     def test_code_comments_and_punctuation_are_not_words(self):
         text = "<!-- a banner\nof two lines -->\none two - |---|\n```sh\nmany words here\n```\nthree"
-        self.assertEqual(check_budgets.words(check_budgets.prose(text)), 3)
+        self.assertEqual(check_budgets.words(check_budgets.prose(text)[0]), 3)
 
     def test_a_longer_fence_holds_a_shorter_one(self):
         text = "one\n````md\n```\nstill code\n```\n````\ntwo"
-        self.assertEqual(check_budgets.words(check_budgets.prose(text)), 2)
+        self.assertEqual(check_budgets.words(check_budgets.prose(text)[0]), 2)
+
+    def test_a_line_that_starts_with_backticks_is_prose_and_does_not_stop_the_count(self):
+        text = "one\n```--release``` is a mode.\ntwo three four five six\n"
+        failures, measured = self.run_check([self.write("book/01-a.md", text)])
+        self.assertEqual(measured, ["book/01-a.md: 10 of 5 words"])
+        self.assertIn("book/01-a.md: 10 words, above its budget of 5", failures[0])
+
+    def test_a_fence_left_open_fails(self):
+        failures, _ = self.run_check([self.write("book/01-a.md", "one\n```sh\ntwo\n")])
+        self.assertEqual(failures[0], "book/01-a.md: a fenced block is never closed, so what follows it"
+                                      " is not counted")
+
+    def test_a_file_that_is_not_markdown_is_counted_whole(self):
+        table = {"budget": [{"glob": "*.sdoc", "words": 3}]}
+        failures, measured = self.run_check([self.write("a.sdoc", "one\n```\ntwo three four\n")], table)
+        self.assertEqual(measured, ["a.sdoc: 4 of 3 words"])
+        self.assertEqual(len(failures), 1)
 
     def test_a_star_stays_inside_one_folder(self):
         self.assertTrue(check_budgets.glob_regex("book/*.md").match("book/a.md"))
@@ -131,7 +148,7 @@ class Banners(Tree):
         self.assertEqual(len(self.run_check(files)[0]), 3)
 
     def test_a_licence_file_fails(self):
-        for name in ("LICENSE", "LICENCE.md", "COPYING", "docs/license.txt"):
+        for name in ("LICENSE", "LICENCE.md", "COPYING", "docs/license.txt", "LICENSE-MIT", "COPYING_LGPL"):
             failures, _ = self.run_check([self.write(name, "text\n")])
             self.assertEqual(failures, [f"{name}: a licence file, and no licence is chosen"])
 
@@ -140,6 +157,14 @@ class Banners(Tree):
         failures, _ = self.run_check([self.write("a.py", text)])
         self.assertEqual(failures,
                          ["a.py: carries a licence identifier, and no licence is chosen"])
+
+    def test_an_identifier_in_lower_case_or_in_a_file_of_an_unknown_kind_fails(self):
+        lower = "# Copyright 2026 Timothy Place\n# spdx-" + "license-identifier: MIT\n"
+        failures, unread = self.run_check([self.write("a.py", lower),
+                                           self.write("a.sdoc", "LICENSE: SPDX-" + "License-Identifier: MIT\n")])
+        self.assertEqual(failures, ["a.py: carries a licence identifier, and no licence is chosen",
+                                    "a.sdoc: carries a licence identifier, and no licence is chosen"])
+        self.assertEqual(unread, ["a.sdoc"])
 
     def test_a_kind_it_does_not_know_is_listed_not_passed(self):
         self.assertEqual(self.run_check([self.write("a.png", "x")]), ([], ["a.png"]))
@@ -247,6 +272,14 @@ class Model(unittest.TestCase):
         self.assertEqual(found, [("R-1", "One"), ("R-2", "Two")])
         self.assertIn("    requirement <'R-2'> 'Two';", check_model.requirements_sysml(found))
 
+    def test_a_requirement_in_a_second_document_is_required_too(self):
+        with tempfile.TemporaryDirectory() as folder:
+            documents = pathlib.Path(folder) / check_model.DOCUMENTS
+            documents.mkdir(parents=True)
+            (documents / "a.sdoc").write_text("UID: R-1\nTITLE: One\n", encoding="utf-8")
+            (documents / "b.sdoc").write_text("UID: R-2\nTITLE: Two\n", encoding="utf-8")
+            self.assertEqual(check_model.required_of(pathlib.Path(folder)), [("R-1", "One"), ("R-2", "Two")])
+
     def test_a_quoted_include_is_read_and_an_angled_one_is_not(self):
         self.assertEqual(check_model.includes('#include "a/b.h"\n  # include "c.h"\n#include <d.h>\n'),
                          ["a/b.h", "c.h"])
@@ -336,6 +369,16 @@ TWICE = 2 * K
 
     def test_a_cell_that_fails_is_a_failure(self):
         self.assert_fails(self.GOOD.replace("TWICE = 2 * K", "TWICE = 2 * J"), "NameError")
+
+    def test_a_cell_that_ends_the_interpreter_is_a_failure(self):
+        self.assert_fails(self.GOOD.replace("TWICE = 2 * K", "raise SystemExit"), "SystemExit")
+        self.assert_fails(self.GOOD.replace("TWICE = 2 * K", "import sys; sys.exit(0)"), "SystemExit")
+
+    def test_an_output_block_under_no_cell_fails(self):
+        self.assert_fails(self.GOOD + "\nSome prose.\n\n```output\nK = 9\n```\n", "is not directly under a python cell")
+        self.assert_fails(self.GOOD.replace("```python\n# @design(MON-U01)\nK = 3\nprint(\"K =\", K)",
+                                            "```python\n# @design(MON-U01)\nK = 3\n```\n\n```py\nprint(\"K =\", K)"),
+                          "is not directly under a python cell")
 
     def test_a_cell_with_no_unit_or_an_unknown_one_fails(self):
         self.assert_fails(self.GOOD.replace("# @design(MON-U01)\n", "# the constant\n"), "does not open with")
@@ -475,6 +518,18 @@ int main() {
         failures = self.run_check(build="add_executable(other tests/other.cpp)\n")
         self.assertEqual(len(failures), 2, failures)
         self.assertIn("does not name this file", failures[0])
+
+    def test_a_call_in_a_comment_is_no_call(self):
+        self.assert_fails("the_scale() is never called", test=self.TEST.replace("    the_scale();", "    // the_scale();"))
+        self.assert_fails("the_scale() is never called", test=self.TEST.replace("    the_scale();", "    /* the_scale(); */"))
+
+    def test_a_conditional_directive_in_a_test_file_fails(self):
+        hidden = self.TEST.replace("    the_scale();\n", "#ifdef SLOW\n    the_scale();\n#endif\n")
+        self.assert_fails("numbers.cpp:11: a conditional directive", test=hidden)
+
+    def test_a_units_anchor_that_is_not_alone_on_its_line_fails(self):
+        self.write("example/design/e.md", '<a id="MON-U02"></a> \n### Another (MON-U02)\n- Part: `Meter`\n- Answers: MON-001\n\n## 3\n')
+        self.assert_fails("e.md:1: a unit's anchor is not alone on its line")
 
     def test_a_whole_file_can_be_a_test_if_the_build_names_it(self):
         whole = self.TEST.replace("// @relation(MON-002, scope=function)\n", "") + "// @relation(MON-002, scope=file)\n"

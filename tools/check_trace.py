@@ -21,7 +21,16 @@ The names are requirements (the UIDs of `example/requirements/*.sdoc`) or units 
 4. a unit has no test: the code is held to the design by tests, so an untested unit is a
    design the code may have left;
 5. a test cannot run: its file is not named in the build (`example/CMakeLists.txt`), or its
-   function is never called in its file (a marker of scope=file needs the build alone).
+   function is never called in its file outside a comment (a marker of scope=file needs the
+   build alone);
+6. a test file has a conditional directive (`#if`, `#ifdef`, `#else` and their kin): what the
+   preprocessor may take out, this check would still count as built and called;
+7. a line of a design has a unit's anchor and is not the anchor alone, so that the unit would
+   be missed here.
+
+The check reads text and runs nothing. A call the compiler never reaches (`if (false)`) still
+counts as a call; what a test did is in its printed lines, which check_design.py --printed-by
+holds to the design.
 
 `--table` prints the whole chain for each requirement: the parts the architecture model gives
 it to, the units that answer it, and the tests. The other links of that chain are held by
@@ -60,11 +69,16 @@ def requirements(root: pathlib.Path) -> dict:
     return found
 
 
-def units(root: pathlib.Path) -> dict:
+def units(root: pathlib.Path, failures: list | None = None) -> dict:
     """Each unit's design, part and the requirements it answers, by ID."""
     found = {}
     for path in sorted((root / DESIGNS).glob("*.md")):
         text = path.read_text(encoding="utf-8")
+        for number, line in enumerate(text.split("\n")):
+            if re.search(r'<a id="[A-Z]+-U\d+"', line) and not re.fullmatch(r'<a id="[A-Z]+-U\d+"></a>', line):
+                if failures is not None:
+                    failures.append(f"{DESIGNS}/{path.name}:{number + 1}: a unit's anchor is not alone on"
+                                    " its line, so the unit is not read")
         for match in re.finditer(r'<a id="([A-Z]+-U\d+)"></a>\n(.*?)(?=\n<a id=|\n## )', text, re.S):
             part = re.search(r"^- Part: `?(\w+)", match.group(2), re.M)
             answers = re.search(r"^- Answers: (.*)$", match.group(2), re.M)
@@ -96,6 +110,12 @@ def tests(root: pathlib.Path, failures: list) -> list:
     for path in sorted((root / TESTS).glob("*.cpp")):
         lines = path.read_text(encoding="utf-8").split("\n")
         where = f"{TESTS}/{path.name}"
+        code = [re.sub(r"//.*", "", line) for line in re.sub(
+            r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), "\n".join(lines), flags=re.S).split("\n")]
+        for number, line in enumerate(code):
+            if re.match(r"\s*#\s*(if|ifdef|ifndef|elif|else)\b", line):
+                failures.append(f"{where}:{number + 1}: a conditional directive, and what it removes"
+                                " would still count as a test")
         for number, line in enumerate(lines):
             if "@relation" not in line:
                 continue
@@ -115,7 +135,7 @@ def tests(root: pathlib.Path, failures: list) -> list:
                 failures.append(f"{where}:{number + 1}: the line under the marker does not start a function")
                 continue
             name = function.group(1)
-            calls = sum(len(re.findall(rf"\b{name}\s*\(", other)) for other in lines) - 1
+            calls = sum(len(re.findall(rf"\b{name}\s*\(", other)) for other in code) - 1
             if calls < 1:
                 failures.append(f"{where}:{number + 2}: {name}() is never called, so the test does not run")
             found.append((where, name, names[:-1]))
@@ -124,7 +144,7 @@ def tests(root: pathlib.Path, failures: list) -> list:
 
 def check(root: pathlib.Path):
     failures = []
-    wanted, designed = requirements(root), units(root)
+    wanted, designed = requirements(root), units(root, failures)
     found = tests(root, failures)
     tested = {}
     for where, function, names in found:

@@ -16,9 +16,13 @@ Reads `budgets.toml` at the root of the repository:
 A file takes the first budget whose glob matches it. A covered file with no budget fails, and
 so does a budget that matches no file, so the table cannot go stale in either direction.
 
-A word is a whitespace-separated token with a letter or a digit in it. Fenced code and HTML
-comments are not counted: the reviewer reads a listing differently, and a banner is not prose.
-The files are those git tracks, so a build's output is never measured.
+A word is a whitespace-separated token with a letter or a digit in it. In Markdown, fenced code
+and HTML comments are not counted: the reviewer reads a listing differently, and a banner is not
+prose. A fence opens on a line of three or more backticks or tildes and at most a word naming
+its language, and closes on a line of the same marks alone; a line that merely starts with
+backticks is prose, and a fence left open fails, since everything under it would go uncounted.
+A file that is not Markdown has no fences and is counted whole. The files are those git tracks,
+so a build's output is never measured.
 """
 import argparse
 import pathlib
@@ -34,19 +38,20 @@ def words(text: str) -> int:
     return sum(1 for token in text.split() if re.search(r"[A-Za-z0-9]", token))
 
 
-def prose(markdown: str) -> str:
-    """The text without its HTML comments and its fenced code."""
+def prose(markdown: str) -> tuple[str, bool]:
+    """The text without its HTML comments and its fenced code, and whether a fence is left open."""
     markdown = re.sub(r"<!--.*?-->", "", markdown, flags=re.DOTALL)
     kept, fence = [], None
     for line in markdown.splitlines():
-        mark = re.match(r"\s*(```+|~~~+)", line)
-        if fence is None and mark:
-            fence = mark.group(1)
-        elif fence is not None and mark and mark.group(1).startswith(fence):
+        opens = re.fullmatch(r"\s*(```+|~~~+)\s*[\w{}.+=-]*\s*", line)
+        closes = re.fullmatch(r"\s*(```+|~~~+)\s*", line)
+        if fence is None and opens:
+            fence = opens.group(1)
+        elif fence is not None and closes and closes.group(1).startswith(fence):
             fence = None
         elif fence is None:
             kept.append(line)
-    return "\n".join(kept)
+    return "\n".join(kept), fence is not None
 
 
 def glob_regex(glob: str) -> re.Pattern:
@@ -93,7 +98,12 @@ def check(root: pathlib.Path, table: dict, files: list[str]) -> tuple[list[str],
             continue
         used[index] = True
         limit = budgets[index]["words"]
-        count = words(prose((root / name).read_text(encoding="utf-8")))
+        text, left_open = (root / name).read_text(encoding="utf-8"), False
+        if name.endswith(".md"):
+            text, left_open = prose(text)
+        if left_open:
+            failures.append(f"{name}: a fenced block is never closed, so what follows it is not counted")
+        count = words(text)
         measured.append(f"{name}: {count} of {limit} words")
         if count > limit:
             failures.append(f"{name}: {count} words, above its budget of {limit}"

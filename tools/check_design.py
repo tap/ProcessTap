@@ -18,8 +18,10 @@ what a cell prints stands in the `output` block that follows it. The check fails
    not exactly those the model says the part satisfies;
 4. a cell does not open with `# @design(UNIT, ...)` naming units of this design, or a unit has
    no cell: a number with no unit, or a unit with no number, is not a design;
-5. a cell fails, or prints anything other than the `output` block under it. `--write` runs the
-   cells and writes the blocks, which is how a design's numbers are made in the first place;
+5. a cell fails (ending the interpreter is a failure too), or prints anything other than the
+   `output` block under it, or an `output` block stands anywhere but directly under a cell: a
+   block no cell prints is a number nobody made. `--write` runs the cells and writes the
+   blocks, which is how a design's numbers are made in the first place;
 6. the cells of one design are more than CELL_LINES lines: a listing is reviewed too.
 7. two designs declare the same unit.
 
@@ -132,7 +134,7 @@ def run_cells(cells, name: str):
         try:
             with contextlib.redirect_stdout(out):
                 exec(compile(body, f"{name}:cell {index + 1} (line {start + 2})", "exec"), namespace)
-        except Exception:  # a cell may fail in any way, and each is the design's defect
+        except (Exception, SystemExit):  # a cell may fail in any way, and each is the design's defect
             return printed, f"cell {index + 1} (line {start + 2}) failed:\n{traceback.format_exc(limit=-2)}"
         printed.append(out.getvalue().rstrip("\n"))
     return printed, None
@@ -190,11 +192,13 @@ def check(path: pathlib.Path, root: pathlib.Path, write: bool):
     printed, failure = run_cells(cells, path.name)
     if failure:
         return failures + [failure]
-    lines, edits = text.split("\n"), []
+    lines, edits, owned = text.split("\n"), [], set()
     for index, ((_, start, end, _), out) in enumerate(zip(cells, printed)):
         after = next((b for b in found if b[1] > end), None)
         between = "\n".join(lines[end + 1:after[1]]).strip() if after else "x"
         has = after is not None and after[0] == "output" and not between
+        if has:
+            owned.add(after[1])
         if write:
             if has:
                 edits.append((end + 1, after[2] + 1, ["", "```output", *out.split("\n"), "```"] if out else []))
@@ -207,6 +211,10 @@ def check(path: pathlib.Path, root: pathlib.Path, write: bool):
                 f"cell {index + 1} (line {start + 2}) does not print its output block:\n"
                 + first_difference(after[3].rstrip("\n"), out)
             )
+    for language, start, _, _ in found:
+        if language == "output" and start not in owned:
+            failures.append(f"the output block at line {start + 1} is not directly under a python cell,"
+                            " so nothing prints it")
     if write and edits:
         for first, last, new in reversed(edits):
             lines[first:last] = new

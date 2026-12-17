@@ -16,6 +16,12 @@ It prints what the objects do need, so the reviewer sees the whole list; for cod
 fixed memory it should be short. The objects to give it are those of the code itself, built as
 the target builds it, and not a hosted program: that links the C library, which has all of
 these. `nm` is binutils' or LLVM's, or a cross toolchain's with `--nm`.
+
+What it does not see, each reproduced: a call into a library that allocates or throws inside
+(`std::string::reserve`) is listed and not refused, so the printed list is read; a weak
+reference (`w malloc`) is not an undefined symbol and passes; and an object GCC built with
+`-flto` holds no machine code, so its calls to the C allocator are not listed. Build the
+objects without link-time optimisation.
 """
 import argparse
 import re

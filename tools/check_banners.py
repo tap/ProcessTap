@@ -7,10 +7,12 @@
 Every file git tracks that is Markdown, C, C++, Python, CMake, TOML, YAML or a `.txt` list carries the line
 `Copyright <year> <holder>` in its language's comment within its first three lines (a `#!`
 line, or a `/// @file` line and a bare `//`, may stand above it). No tracked file is a licence
-file, and none carries a licence identifier: the maintainer has chosen no licence, and a
-header that names one would grant what was not decided.
+file (`LICENSE`, `LICENCE-MIT`, `COPYING.txt`), and none carries a licence identifier in any
+case of letters: the maintainer has chosen no licence, and a header that names one would grant
+what was not decided.
 
-A file of a kind the check does not know is listed, so the reader sees what it did not read.
+A file of a kind the check does not know is listed, so the reader sees what it did not read for
+a banner; it is still read for an identifier where it is text.
 """
 import argparse
 import pathlib
@@ -27,9 +29,9 @@ COMMENT = {
     ".sysml": "// {}", ".sh": "# {}", ".py": "# {}", ".cmake": "# {}", ".txt": "# {}", ".toml": "# {}", ".yml": "# {}", ".yaml": "# {}",
 }
 NAMED = {"CMakeLists.txt": "# {}", ".gitignore": "# {}"}
-LICENCE_FILE = re.compile(r"(?i)^(licen[cs]e|copying|unlicense)(\.|$)")
+LICENCE_FILE = re.compile(r"(?i)^(licen[cs]e|copying|unlicense)([._-]|$)")
 # Written in two pieces so that this file does not carry the string it refuses.
-IDENTIFIER = re.compile("SPDX-" + "License-Identifier")
+IDENTIFIER = re.compile("SPDX-" + "License-Identifier", re.IGNORECASE)
 
 
 def tracked(root: pathlib.Path) -> list[str]:
@@ -47,16 +49,18 @@ def check(root: pathlib.Path, files: list[str], holder: str) -> tuple[list[str],
             failures.append(f"{name}: a licence file, and no licence is chosen")
             continue
         form = NAMED.get(path.name) or COMMENT.get(path.suffix)
-        if form is None:
-            unread.append(name)
-            continue
         try:
             text = (root / name).read_text(encoding="utf-8")
         except UnicodeDecodeError:
+            text = None
+        if text is not None and IDENTIFIER.search(text):
+            failures.append(f"{name}: carries a licence identifier, and no licence is chosen")
+        if form is None:
+            unread.append(name)
+            continue
+        if text is None:
             failures.append(f"{name}: not UTF-8 text")
             continue
-        if IDENTIFIER.search(text):
-            failures.append(f"{name}: carries a licence identifier, and no licence is chosen")
         banner = re.compile(re.escape(form).replace(r"\{\}", r"Copyright \d{4} " + re.escape(holder))
                             + r"\s*\Z")
         if not any(banner.match(line) for line in text.splitlines()[:3]):
