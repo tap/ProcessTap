@@ -133,6 +133,7 @@ package Monitor {
         satisfy 'MON-012' by meter;
         satisfy 'MON-013' by highPass;
         satisfy 'MON-013' by meter;
+        satisfy 'MON-014' by meter;
     }
 
     dependency from LevelMonitor to BlockQueue;

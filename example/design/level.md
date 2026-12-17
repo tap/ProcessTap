@@ -7,8 +7,9 @@ Every number below is printed by a cell of that model, and `tools/check_design.p
 cells again and fails when a number here is not what they print. The model works in the
 integers the code will, so the code is later held to it bit for bit.
 
-Two things the model found are for the maintainer and stand under *What is open*: one
-requirement cannot be met as it is worded, and one can now be given its measured figures.
+What the model found for the maintainer stands under *What is open*: one requirement could
+not be met as it was worded, which became the Limit MON-014, and one can now be given its
+measured figures.
 
 ## 1. Where it sits
 
@@ -35,7 +36,7 @@ queue or the mailbox. How a block and a reading cross threads is the other desig
 ### The detector (MON-U02)
 - Part: `Meter`
 - Where: `example/include/monitor/meter.h`
-- Answers: MON-002, MON-003, MON-006, MON-012
+- Answers: MON-002, MON-003, MON-006, MON-012, MON-014
 - Interface: one high-pass value in per frame; its level is read at the end of a period.
 - Ranges: any input of U01. Its two levels are 64-bit and never negative.
 - What it keeps: two levels, a fast one and a slow one.
@@ -264,17 +265,19 @@ MON-003: the return from a 1 kHz sine, frames to fall each 6 dB
 
 ```python
 # @design(MON-U01, MON-U02)
-print("MON-004: a sine at half scale; its lowest and highest reading over three phases,")
-print("against 1 kHz")
+print("MON-004 and MON-014: a sine at half scale; its lowest and highest reading over 16")
+print("phases, against 1 kHz")
 ref = readings(sine(1000, RATE, 16384))[-1]
 for hz, low, high in ((5, None, None), (8, None, None), (12, -200, 200), (20, -200, 200), (31.5, -30, 30), (100, -30, 30),
-                      (5000, -30, 30), (10000, -30, 30), (12000, -30, 30), (15000, -30, 30), (16000, -30, 30)):
-    tail = [r - ref for phase in (0.0, math.pi / 6, math.pi / 2) for r in readings(sine(hz, RATE, 16384, phase))[-30:]]
+                      (4800, -30, 30), (5000, -30, 30), (6000, -60, 30), (8000, -120, 30), (9600, -30, 30),
+                      (12000, -300, 30), (15000, -30, 30), (16000, -120, 30)):
+    turn = 2 * math.pi * hz / RATE  # the phase one frame turns: 16 steps across it
+    tail = [r - ref for k in range(16) for r in readings(sine(hz, RATE if hz < 100 else RATE // 2, 16384, turn * k / 16))[-30:]]
     if low is None:
         print(f"  {hz:<8} Hz {min(tail):>6} {max(tail):>6}  falls below 12 Hz")
     else:
         print(f"  {hz:<8} Hz {min(tail):>6} {max(tail):>6}  allowed {low:>5} to {high:>4}  "
-              f"{'holds' if low <= min(tail) and max(tail) <= high else 'FAILS'}")
+              f"{'holds' if low <= min(tail) and max(tail) <= high else 'FAILS'}{'' if low == -30 or hz < 100 else '  (MON-014)'}")
 
 print("MON-005: an offset of half scale for 12 s, alone and under a 1 kHz sine at -20 dB")
 show("  alone", readings([16384] * (12 * RATE))[-1], FLOOR, FLOOR)
@@ -290,19 +293,22 @@ show("  difference", abs(one - other), 0, 50)
 ```
 
 ```output
-MON-004: a sine at half scale; its lowest and highest reading over three phases,
-against 1 kHz
-  5        Hz   -267   -199  falls below 12 Hz
-  8        Hz   -129    -83  falls below 12 Hz
+MON-004 and MON-014: a sine at half scale; its lowest and highest reading over 16
+phases, against 1 kHz
+  5        Hz   -265   -199  falls below 12 Hz
+  8        Hz   -128    -83  falls below 12 Hz
   12       Hz    -65    -35  allowed  -200 to  200  holds
-  20       Hz    -27    -10  allowed  -200 to  200  holds
+  20       Hz    -24    -12  allowed  -200 to  200  holds
   31.5     Hz    -13     -2  allowed   -30 to   30  holds
-  100      Hz     -1      0  allowed   -30 to   30  holds
-  5000     Hz      0      0  allowed   -30 to   30  holds
-  10000    Hz     -4     -4  allowed   -30 to   30  holds
-  12000    Hz   -107     18  allowed   -30 to   30  FAILS
-  15000    Hz     -2      5  allowed   -30 to   30  holds
-  16000    Hz   -106     16  allowed   -30 to   30  FAILS
+  100      Hz     -1     -1  allowed   -30 to   30  holds
+  4800     Hz    -27     11  allowed   -30 to   30  holds
+  5000     Hz      0      1  allowed   -30 to   30  holds
+  6000     Hz    -51     14  allowed   -60 to   30  holds  (MON-014)
+  8000     Hz   -106     16  allowed  -120 to   30  holds  (MON-014)
+  9600     Hz    -27     11  allowed   -30 to   30  holds
+  12000    Hz   -281     18  allowed  -300 to   30  holds  (MON-014)
+  15000    Hz     -4      5  allowed   -30 to   30  holds
+  16000    Hz   -106     16  allowed  -120 to   30  holds  (MON-014)
 MON-005: an offset of half scale for 12 s, alone and under a 1 kHz sine at -20 dB
   alone                 -9000  allowed  -9000 to  -9000  holds
   with the sine         -2000  allowed  -2000 to  -2000  holds
@@ -315,10 +321,12 @@ MON-006: a 1 kHz sine with one polarity clipped to a quarter, and inverted
 - A reading is the level at the end of its period, not the highest in it. The level falls
   0.09 dB in a period, so a burst reads up to that much lower by where it lands; the MON-002
   cell tries four places and prints the lowest and highest.
-- A sine at exactly a third or a quarter of the rate (16 and 12 kHz) is sampled at the same
-  three or four points of every cycle, and by its phase those may miss its peaks: over the
-  three phases the MON-004 cell tries it reads from 1.1 dB low to 0.2 dB high. A sine at any other frequency drifts across the points and reads true. This
-  is the sampling, not the detector, and only a rate change ahead of the detector removes it.
+- A sine at exactly the rate divided by 3, 4, 6 or 8 is sampled at the same few points of
+  every cycle, and by its phase those may miss its peaks: it reads up to 2.8 dB low at 12 kHz,
+  1.1 at 8 and 16 kHz and 0.5 at 6 kHz (MON-014). At the rate divided by 5 or 10 it stays
+  within MON-004, and a sine at any other frequency drifts across the points and reads true.
+  This is the sampling, not the detector, and only a rate change ahead of the detector
+  removes it.
 - A full-wave detector reads both polarities alike, so MON-006 holds with nothing to spare
   or to tune: the 0 the cell prints is exact.
 - Below 60 dB under full scale a sine is a few steps high and reads as the steps it became.
@@ -326,11 +334,8 @@ MON-006: a 1 kHz sine with one polarity clipped to a quarter, and inverted
 
 ## 6. What is open
 
-1. **MON-004 cannot be met at 16 kHz as it is worded.** At 12 and 16 kHz exactly, the reading
-   depends on phase by 1.1 dB or more (limit 2 above), against 0.3 allowed. Recommended: keep
-   the detector and state this as a Limit, since programme is never locked to the converter's
-   clock. The other course is a filter that doubles the rate ahead of the detector, a third
-   unit's worth of code.
+1. **MON-004 at frequencies locked to the clock: decided.** The maintainer chose a Limit
+   over a filter that raises the rate, and it is MON-014, whose figures are this page's.
 2. **MON-013's figures are measured.** It is provisional at "within 1 dB from 40 to 60 dB
    below". The model gives within 0.1 dB to 60 below and within 1 dB to 80 below, and the
    requirement can now say so.

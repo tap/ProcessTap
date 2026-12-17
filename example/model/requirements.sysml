@@ -17,4 +17,5 @@ package MonitorRequirements {
     requirement <'MON-011'> 'Blocks lost';
     requirement <'MON-012'> 'Not a peak detector';
     requirement <'MON-013'> 'Low levels';
+    requirement <'MON-014'> 'A sine locked to the clock';
 }
