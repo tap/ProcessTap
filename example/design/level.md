@@ -177,13 +177,22 @@ ZERO = 742000
 ## 4. What the model measures
 
 Each cell drives the whole path with the signal a requirement names and prints the reading
-beside what the requirement allows. A reading is in hundredths of a dB.
+beside what the requirement allows. A reading is in hundredths of a dB. The code is held
+to these cells: `example/tests/level_numbers.cpp` prints the same lines from the C++, and the
+build fails when one of them is not a line here. The first line is there for that alone: a
+second of noise through both units, summed, which no two different arithmetics share.
 
 ```python
 # @design(MON-U01, MON-U02, MON-U03)
 def show(name, got, low, high):
     print(f"{name:<22}{got:>7}  allowed {low:>6} to {high:>6}  {'holds' if low <= got <= high else 'FAILS'}")
 
+
+noise, x = [], 1
+for _ in range(RATE):
+    x = (x * 1103515245 + 12345) & 0x7FFFFFFF
+    noise.append((x >> 15) - 32768)
+print("noise for a second:", sum(high_pass(noise)), sum((i + 1) * r for i, r in enumerate(readings(noise))))
 
 print("MON-001 and MON-013: a 1 kHz sine, its peaks L dB below full scale")
 low = {L: readings(sine(1000, RATE // 2, 32767 * 10 ** (-L / 20)))[-1] for L in range(0, 96)}
@@ -198,6 +207,7 @@ print("the first L that reads the floor:", min(L for L in low if low[L] == FLOOR
 ```
 
 ```output
+noise for a second: 1672631208 -190610
 MON-001 and MON-013: a 1 kHz sine, its peaks L dB below full scale
   L = 0                     0  allowed    -30 to     30  holds
   L = 10                -1000  allowed  -1030 to   -970  holds

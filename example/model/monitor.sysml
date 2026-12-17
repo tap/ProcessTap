@@ -66,7 +66,6 @@ package Monitor {
     part def HighPass {
         doc /* The filter ahead of the meter: flat from 31.5 Hz up, falling below 12 Hz, so a
              * constant offset is not measured. */
-        @Planned;
         @Owns { paths = "example/include/monitor/high_pass.h"; }
         port input : ~SamplePort;
         port output : SamplePort;
@@ -75,7 +74,6 @@ package Monitor {
     part def Meter {
         doc /* The quasi-peak detector with the standard's attack and return, and the scale that
              * turns its level into a reading at the end of a period. It defines Reading. */
-        @Planned;
         @Owns { paths = ("example/include/monitor/meter.h", "example/include/monitor/reading.h"); }
         port input : ~SamplePort;
         port output : ReadingPort;

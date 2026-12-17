@@ -17,6 +17,7 @@ another repository as it stands. Each says in its opening comment what it holds 
 python3 tools/check_budgets.py
 python3 tools/check_banners.py
 python3 tools/check_design.py            # --write runs the cells and writes their outputs
+python3 tools/check_design.py --printed-by PROGRAM DESIGN   # a test's output is the design's, line for line
 (cd book && npm ci) && python3 tools/check_book.py
 python3 -m unittest discover -s tools/tests    # each check shown to fail on its defect
 ```
