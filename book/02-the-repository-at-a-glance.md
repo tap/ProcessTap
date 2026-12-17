@@ -92,8 +92,8 @@ These are three of its fourteen rows:
 | Requirement | Kind | Part | Unit | Test |
 |---|---|---|---|---|
 | MON-002 Bursts | Promise | Meter | MON-U02 | `level_numbers.cpp`: `bursts()` |
-| MON-009 The interrupt | Promise | BlockQueue | MON-U04 | `threads_stress.cpp`: `the_queue()` |
-| MON-011 Blocks lost | Limit | BlockQueue | MON-U04 | `threads_numbers.cpp`: `dropped_over()`, and two more |
+| MON-009 The interrupt | Promise | BlockQueue | MON-U04 | `monitor_calls.cpp`: `a_refused_push_does_not_wait()`; `threads_stress.cpp`: `the_queue()` |
+| MON-011 Blocks lost | Limit | BlockQueue | MON-U04 | `threads_numbers.cpp`: `dropped_over()`, and four more |
 
 A *Promise* says what the software does. A *Limit* says where a promise stops: MON-011 states
 how many blocks are lost when the measuring thread is held up. Chapter 3 explains why a limit

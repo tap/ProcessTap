@@ -50,6 +50,11 @@ add_executable(threads_stress tests/threads_stress.cpp)
 target_link_libraries(threads_stress PRIVATE monitor Threads::Threads)
 add_test(NAME threads_stress COMMAND threads_stress)
 
+# The monitor's calls on one thread, where each count is exact.
+add_executable(monitor_calls tests/monitor_calls.cpp)
+target_link_libraries(monitor_calls PRIVATE monitor)
+add_test(NAME monitor_calls COMMAND monitor_calls)
+
 # MON-010, from the compiler's own account: what the monitor's object needs from outside itself
 # has no allocator, exception or run-time type information in it. The second object allocates,
 # and its test must fail, so the first one's pass means something.
