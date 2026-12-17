@@ -76,7 +76,8 @@ STATUS: Proposed
 WHEN: A sine at half of full scale has run for a second, at a frequency from 5 Hz to 16 kHz.
 THEN: >>>
 From 31.5 Hz to 16 kHz its reading is that of 1 kHz within 0.3 dB; from 12 Hz to 31.5 Hz within
-2 dB; and below 12 Hz it is no higher than at 12 Hz and falls as the frequency does.
+2 dB; and below 12 Hz it is no higher than at 12 Hz and falls as the frequency does. MON-014
+names four frequencies at which the first of these does not hold.
 <<<
 RATIONALE: >>>
 The standard's amplitude-frequency response (2.3). Its clause on the response above 16 kHz is
@@ -211,11 +212,31 @@ KIND: Limit
 STATUS: Proposed
 WHEN: A 1 kHz sine has its peaks more than 40 dB below full scale.
 THEN: >>>
-From 40 to 60 dB below, its steady reading is its level within 1 dB. Further down this
-document states nothing but that the reading does not rise as the level falls.
+From 40 to 60 dB below, its steady reading is its level within 0.1 dB, and from 60 to 80 dB
+below within 1 dB. Further down the reading does not rise as the level falls.
 <<<
 RATIONALE: >>>
 A 16-bit sample has few steps left at these levels, and the arithmetic after it adds its own
-rounding. The figures are this project's own and are provisional: the detailed design measures
-them, and this requirement then states what was measured.
+rounding. The figures are the detailed design's, measured at each whole dB: 0.05 dB at worst
+to 60 below and 0.85 dB to 80 below.
+<<<
+
+[REQUIREMENT]
+UID: MON-014
+TITLE: A sine locked to the clock
+KIND: Limit
+STATUS: Proposed
+WHEN: >>>
+A sine is at exactly 6, 8, 12 or 16 kHz: the rate divided by 8, 6, 4 or 3.
+<<<
+THEN: >>>
+By its phase against the clock, its reading is below that of 1 kHz by up to 0.6 dB at 6 kHz,
+1.2 dB at 8 and 16 kHz, and 3.0 dB at 12 kHz. It is never more than 0.3 dB above.
+<<<
+RATIONALE: >>>
+Such a sine is sampled at the same few points of every cycle, and those may miss its peaks; at
+12 kHz all four can sit 3 dB under them. Any other frequency drifts across the points and reads
+as MON-004 says. Programme is not locked to the converter's clock, so the monitor carries no
+filter to raise the rate for this. The figures are the detailed design's, measured over 16
+phases.
 <<<
