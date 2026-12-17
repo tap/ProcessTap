@@ -9,6 +9,3 @@ project:
   toc:
     - file: 01-the-scarce-resource.md
     - file: 02-the-repository-at-a-glance.md
-  exports:
-    - format: md
-      output: _build/book.md

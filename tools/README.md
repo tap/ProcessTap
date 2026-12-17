@@ -8,7 +8,7 @@ another repository as it stands. Each says in its opening comment what it holds 
 | Tool | What it holds | Configured by |
 |---|---|---|
 | `check_budgets.py` | A work product's length in words, and that every covered file has a budget | `budgets.toml` at the root |
-| `check_book.py` | Every chapter is in the table of contents, its links to files resolve, and MyST builds it with no warning | `book/myst.yml` |
+| `check_book.py` | Every chapter is in the table of contents, its links to files resolve, and MyST builds and exports each with no warning | `book/myst.yml` |
 | `check_model.py` | The architecture model is valid, every file has one owning part, includes follow the model's dependencies and every dependency is used, every requirement is satisfied by a part | `example/model/`, OpenSysML from `fetch_opensysml.sh` |
 | `check_design.py` | A design has the fixed sections, its units name parts and files of the model and answer exactly the requirements the model gives their part, every cell belongs to a unit, and every number in the page is what its cells print | `example/design/`, `example/model/monitor.sysml` |
 | `check_trace.py` | Every requirement, Promise or Limit, and every unit of design is named by a test that the build names and that is called; `--table` prints requirement, part, unit and test | `example/requirements/`, `example/design/`, `example/tests/` |

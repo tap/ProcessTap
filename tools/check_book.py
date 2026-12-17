@@ -11,9 +11,11 @@ Three things, each one a way a book goes stale without a reader seeing it:
      written, reviewed and never published.
   2. A link from a chapter to a file resolves, from the chapter's folder, to a file git
      tracks. MyST does not report a link to a file that is not there.
-  3. `myst build --md` exits with 0 and prints no warning and no error. MyST's `--strict`
-     does not fail an export on an unknown role, an unknown directive or a reference with no
-     target, so this check reads its output for them.
+  3. `myst build --md`, given every chapter by name, exits with 0, prints no warning and no
+     error, and reports an export for each chapter. MyST's `--strict` does not fail an export
+     on an unknown role, an unknown directive or a reference with no target, so this check
+     reads its output for them. One Markdown export of a whole project holds a single chapter
+     whatever the table names, so each chapter is exported on its own and counted.
 
 The build is `npx --no-install myst`, so it runs the version `package-lock.json` names after
 `npm ci` and never fetches another.
@@ -80,10 +82,13 @@ def check_links(name: str, markdown: str, tracked: set[str]) -> list[str]:
     return failures
 
 
-def check_build(code: int, output: str) -> list[str]:
+def check_build(code: int, output: str, chapters: int) -> list[str]:
     failures = [f"myst: {line.strip()}" for line in output.splitlines() if FINDING.search(line)]
     if code != 0:
         failures.append(f"myst build exited with {code}")
+    exported = len(re.findall(r"Exported MD\b", output))
+    if exported != chapters:
+        failures.append(f"myst exported {exported} of {chapters} chapters")
     return failures
 
 
@@ -112,9 +117,9 @@ def main() -> int:
             failures += check_links(prefix + name, (book / name).read_text(encoding="utf-8"),
                                     tracked)
     if not args.no_build:
-        built = subprocess.run(["npx", "--no-install", "myst", "build", "--md"], cwd=book,
-                               capture_output=True, text=True, check=False)
-        failures += check_build(built.returncode, built.stdout + built.stderr)
+        built = subprocess.run(["npx", "--no-install", "myst", "build", "--md", *named],
+                               cwd=book, capture_output=True, text=True, check=False)
+        failures += check_build(built.returncode, built.stdout + built.stderr, len(named))
     for failure in failures:
         print(f"check_book: {failure}", file=sys.stderr)
     print(f"check_book: {len(chapters)} chapters, {len(failures)} failures")
