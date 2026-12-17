@@ -20,6 +20,7 @@ what a cell prints stands in the `output` block that follows it. The check fails
 5. a cell fails, or prints anything other than the `output` block under it. `--write` runs the
    cells and writes the blocks, which is how a design's numbers are made in the first place;
 6. the cells of one design are more than CELL_LINES lines: a listing is reviewed too.
+7. two designs declare the same unit.
 
 The cells are plain Python and the tool runs them itself, so there is no notebook format and
 no kernel, and a cell may import only what the reader's Python has. A cell must print the same
@@ -237,9 +238,12 @@ def main() -> int:
     if not files:
         print(f"check_design: no design under {DESIGNS}/")
         return 1
-    total = 0
+    total, declared = 0, {}
     for path in files:
         failures = check(path, root, arguments.write)
+        for unit in re.findall(rf'<a id="({UNIT_ID})"></a>', path.read_text(encoding="utf-8")):
+            if declared.setdefault(unit, path) != path:
+                failures.append(f"unit {unit} is also a unit of {declared[unit].name}")
         total += len(failures)
         for failure in failures:
             print(f"{path.relative_to(root) if path.is_relative_to(root) else path}: {failure}")
