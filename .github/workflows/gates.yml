@@ -46,7 +46,13 @@ jobs:
         run: |
           cmake -S example -B "$RUNNER_TEMP/example"
           cmake --build "$RUNNER_TEMP/example"
-          ctest --test-dir "$RUNNER_TEMP/example" --output-on-failure
+          ctest --test-dir "$RUNNER_TEMP/example" --output-on-failure \
+            --output-junit "$RUNNER_TEMP/example-results.xml"
+      - name: The trace with this run's results, on the run's page
+        if: always()
+        run: |
+          python3 tools/check_trace.py --table --results "$RUNNER_TEMP/example-results.xml" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The example's threads, under the thread sanitizer
         run: |
           cmake -S example -B "$RUNNER_TEMP/example-tsan" -DMONITOR_SANITIZE=thread
