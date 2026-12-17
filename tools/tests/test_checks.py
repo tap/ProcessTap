@@ -168,10 +168,12 @@ class Book(unittest.TestCase):
         self.assertEqual(len(check_book.check_links("book/01-a.md", "[x](../../out.md)", tracked)), 1)
 
     def test_a_warning_an_error_or_a_failed_exit_fails_the_build(self):
-        self.assertEqual(check_book.check_build(0, "Built 01-a.md in 28 ms.\nExported MD\n"), [])
-        self.assertEqual(len(check_book.check_build(0, "\u26a0\ufe0f  01-a.md No target for x")), 1)
-        self.assertEqual(len(check_book.check_build(0, "\u26d4\ufe0f 01-a.md unknown role: x")), 1)
-        self.assertEqual(check_book.check_build(3, ""), ["myst build exited with 3"])
+        one = "Built 01-a.md in 28 ms.\nExported MD in 9 ms\n"
+        self.assertEqual(check_book.check_build(0, one, 1), [])
+        self.assertEqual(len(check_book.check_build(0, one + "\u26a0\ufe0f  01-a.md No target for x", 1)), 1)
+        self.assertEqual(len(check_book.check_build(0, one + "\u26d4\ufe0f 01-a.md unknown role: x", 1)), 1)
+        self.assertEqual(check_book.check_build(3, one, 1), ["myst build exited with 3"])
+        self.assertEqual(check_book.check_build(0, one, 2), ["myst exported 1 of 2 chapters"])
 
 
 class Model(unittest.TestCase):
