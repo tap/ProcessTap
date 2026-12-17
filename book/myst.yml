@@ -11,3 +11,4 @@ project:
     - file: 02-the-repository-at-a-glance.md
     - file: 03-requirements.md
     - file: 04-architecture.md
+    - file: 05-detailed-design.md
