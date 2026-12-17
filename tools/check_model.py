@@ -15,7 +15,8 @@ they hold what a conforming tool understands the model to say.
    planned part with a file that exists is no longer planned, and says so by failing.
 3. Dependencies. A quoted `#include` from one part's file to another's needs a `dependency from`
    the first to the second. A dependency no include uses fails too, once both parts are written.
-4. Requirements. Every requirement in the document is satisfied by a part, and the model's
+4. Requirements. Every requirement in the documents (each `.sdoc` of the folder, since a
+   second file must not be a way round the model) is satisfied by a part, and the model's
    package of requirements is what `--write-requirements` writes from the document.
 5. Reach. Every part that owns a file is used in the composition under the top part.
 
@@ -33,7 +34,8 @@ import tempfile
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 MODEL = "example/model"
-DOCUMENT = "example/requirements/monitor.sdoc"
+DOCUMENTS = "example/requirements"
+DOCUMENT = DOCUMENTS + "/*.sdoc"
 GENERATED = "example/model/requirements.sysml"
 OWNED_ROOTS = ("example/include/", "example/src/")
 INCLUDE_ROOTS = ("example/include",)
@@ -42,6 +44,12 @@ INCLUDE_ROOTS = ("example/include",)
 def requirements_of(document: str) -> list[tuple[str, str]]:
     """(UID, title) of each requirement in a StrictDoc document's text."""
     return re.findall(r"^UID: (\S+)\nTITLE: (.+)$", document, flags=re.MULTILINE)
+
+
+def required_of(root: pathlib.Path) -> list[tuple[str, str]]:
+    """The requirements of every document of the folder, in the files' order."""
+    return requirements_of("\n".join(
+        path.read_text(encoding="utf-8") for path in sorted((root / DOCUMENTS).glob("*.sdoc"))))
 
 
 def requirements_sysml(requirements: list[tuple[str, str]]) -> str:
@@ -197,7 +205,7 @@ def main() -> int:
     ap.add_argument("--write-requirements", action="store_true")
     args = ap.parse_args()
     root = args.root.resolve()
-    required = requirements_of((root / DOCUMENT).read_text(encoding="utf-8"))
+    required = required_of(root)
     if args.write_requirements:
         (root / GENERATED).write_text(requirements_sysml(required), encoding="utf-8")
         print(f"check_model: wrote {GENERATED}, {len(required)} requirements")

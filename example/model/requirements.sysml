@@ -1,5 +1,5 @@
 // Copyright 2026 Timothy Place
-// Written by tools/check_model.py --write-requirements from example/requirements/monitor.sdoc.
+// Written by tools/check_model.py --write-requirements from example/requirements/*.sdoc.
 
 package MonitorRequirements {
     doc /* The monitor's requirements, each by its UID and its title; the text is the document's. */
