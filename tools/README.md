@@ -12,6 +12,7 @@ another repository as it stands. Each says in its opening comment what it holds 
 | `check_model.py` | The architecture model is valid, every file has one owning part, includes follow the model's dependencies and every dependency is used, every requirement is satisfied by a part | `example/model/`, OpenSysML from `fetch_opensysml.sh` |
 | `check_design.py` | A design has the fixed sections, its units name parts and files of the model and answer exactly the requirements the model gives their part, every cell belongs to a unit, and every number in the page is what its cells print | `example/design/`, `example/model/monitor.sysml` |
 | `check_trace.py` | Every requirement, Promise or Limit, and every unit of design is named by a test that the build names and that is called; `--table` prints requirement, part, unit and test, and `--results` adds a run's result to each and fails on one that did not pass | `example/requirements/`, `example/design/`, `example/tests/` |
+| `check_decisions.py` | Each decision has the fixed items in order, and a requirement marked Accepted is accepted by a decision whose fingerprint is that of its text now; `--release` refuses any that is still Proposed; `--accept` prints the line that accepts | `example/decisions.md`, `example/requirements/` |
 | `check_no_heap.py` | The compiled code needs no allocator, exception or run-time type information from outside itself, read from its undefined symbols | the objects it is given; `--nm` |
 | `check_banners.py` | The copyright banner in each source and page, and that no licence is named | `--holder` |
 
@@ -21,6 +22,7 @@ python3 tools/check_banners.py
 python3 tools/check_design.py            # --write runs the cells and writes their outputs
 python3 tools/check_trace.py             # --table prints the whole chain
 python3 tools/check_trace.py --table --results FILE   # FILE from ctest --output-junit
+python3 tools/check_decisions.py         # --release before a release; --accept ID ... prints an Accepts line
 python3 tools/check_design.py --printed-by PROGRAM DESIGN   # a test's output is the design's, line for line
 (cd book && npm ci) && python3 tools/check_book.py
 python3 -m unittest discover -s tools/tests    # each check shown to fail on its defect

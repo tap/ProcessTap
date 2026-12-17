@@ -48,11 +48,12 @@ tools/fetch_opensysml.sh DIR                   # the pinned validator; prints PR
 python3 tools/check_model.py                   # the model is valid and agrees with the tree
 python3 tools/check_design.py                  # a design's units against the model, its numbers against its cells
 python3 tools/check_trace.py                   # every requirement and unit has a test that is built and run
+python3 tools/check_decisions.py               # each decision whole; what was accepted is what is there
 cmake -S example -B build && cmake --build build && ctest --test-dir build
                                                # the example, its tests, and the code against the design
 ```
 
-CI runs all nine on every pull request (`.github/workflows/gates.yml`). A new Markdown file
+CI runs all ten on every pull request (`.github/workflows/gates.yml`). A new Markdown file
 needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`.
 
 ## Git
