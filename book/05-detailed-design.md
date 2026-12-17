@@ -166,7 +166,8 @@ for whoever maintains the code.
 
 Section 6 is the questions. `level.md` raised three. Two changed the requirements: MON-014 was
 added and MON-013 restated, each decided by the maintainer in a sentence. The third offered to
-tighten MON-012's wording and recommended leaving it, and it is still open in the page. This
+tighten MON-012's wording and recommended leaving it, and it was left when the requirements
+were accepted. This
 is the form every question to the person who decides takes in this method: what was found, the
 options, a recommendation.
 

@@ -26,3 +26,17 @@ merges, and that merge is the record of who decided.
 - Recommended: state what is measured, in two ranges.
 - Decision: restate MON-013 with the measured figures.
 - Changed: MON-013's THEN and rationale.
+
+## D-003 The fourteen requirements
+- Date: 2026-12-17
+- Question: The requirements were Proposed while the designs, the code and the tests were
+  written against them. All fourteen now have a part, a unit and a test that passes.
+- Options: accept them as they stand; or first tighten MON-012, whose "more than 15 dB below
+  its peak" is the standard's tolerance where the model reads 16.4 to 16.5 dB.
+- Recommended: accept as they stand. MON-012 is a Limit, and the looser figure is the one a
+  user can rely on.
+- Decision: accepted as they stand.
+- Changed: `STATUS: Accepted` on MON-001 to MON-014.
+- Accepts: MON-001 4ee17578, MON-002 f9386ecf, MON-003 dc38210e, MON-004 1a51215a, MON-005
+  28e75ec0, MON-006 fed17170, MON-007 059e1df0, MON-008 03399dee, MON-009 67c8391a, MON-010
+  4c979f5b, MON-011 45e69927, MON-012 eab282d1, MON-013 cf765033, MON-014 7ff0639d
