@@ -17,7 +17,7 @@ you can read the file.
 UID: MON-003
 TITLE: The return
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: A 1 kHz sine at its steady reading is removed.
 THEN: >>>
 The reading falls 24 dB in 2.8 s within 0.3 s, at a constant rate: each 6 dB of the fall takes
@@ -164,10 +164,11 @@ Look here as closely as at the requirements themselves.
 - **Whether a number marked as the standard's is the standard's.** The clause is cited so that
   a person can compare it with the standard, once.
 - **Whether a rationale is true.** "No display shows more" is a claim about the world.
-- **Acceptance.** Each requirement carries `STATUS: Proposed` until you change it to
-  `Accepted`. All fourteen of the example's are still Proposed. A check can require that
-  nothing is released while one is; it cannot accept one. Chapter 7 covers how the decision is
-  made and recorded.
+- **Acceptance.** Each requirement carries `STATUS: Proposed` until a decision accepts it.
+  The example's fourteen were Proposed while the designs, the code and the tests were written,
+  and were accepted together afterwards (`example/decisions.md`, D-003). A check holds that
+  what is marked Accepted is the text that was accepted, and can refuse a release while one is
+  Proposed; it cannot accept one. Chapter 7 covers how the decision is made and recorded.
 
 ## What an assessor looks for
 
@@ -201,8 +202,9 @@ BP3 asks that the analysis support the project's estimates. The standard's note 
 feasibility can be evaluated by prototyping describes the design's model well; estimates are
 chapter 8's subject.
 
-BP6 says *agreed*. The example's requirements are still Proposed, so its evidence for BP6 is
-not yet there.
+BP6 says *agreed*. The agreement is the decision that accepted the fourteen, D-003, and the
+merge of the pull request that carried it. Communication beyond the one person who decides is
+something the example has no need of and so does not show.
 
 Version 3.1 had a further practice, to develop verification criteria for each requirement, and
 4.0 has none. A THEN with its tolerance is such a criterion, so a project assessed against 3.1

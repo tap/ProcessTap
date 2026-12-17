@@ -355,5 +355,5 @@ MON-006: a 1 kHz sine with one polarity clipped to a quarter, and inverted
    over a filter that raises the rate, and it is MON-014, whose figures are this page's.
 2. **MON-013's figures: decided.** The maintainer chose to state what the model measures,
    and MON-013 now does.
-3. **MON-012's "15 to 19 dB"** is the table's tolerance. The model reads that burst 16.4 to
-   16.5 dB low, if a tighter statement is wanted there.
+3. **MON-012's "15 to 19 dB": decided.** It is the table's tolerance, and the model reads
+   that burst 16.4 to 16.5 dB low. The maintainer accepted MON-012 as it stands.

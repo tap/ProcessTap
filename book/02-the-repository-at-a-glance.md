@@ -187,8 +187,8 @@ and where an assessor will ask a person and not a script.
   for anything with a number; for the rest, chapter 6 says what a review looks for.
 - **The linked image on a target.** The allocator scan reads the monitor compiled alone on the
   build machine. A project with a real target runs the same scan over its linked image.
-- **Acceptance.** Every requirement in the example is still marked Proposed. A gate cannot
-  accept one; chapter 7 covers how a decision is recorded.
+- **Acceptance.** A gate holds that a requirement marked Accepted is the text a decision
+  accepted. It cannot accept one; chapter 7 covers how a decision is made and recorded.
 
 Chapter 1's second rule ended with a warning: a check that reports 0 failures tells you only
 about what it reads. This section is the other half of each gate's description, and each of the

@@ -25,7 +25,7 @@ rationale says so.
 UID: MON-001
 TITLE: The scale
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: A 1 kHz sine with its peaks L dB below full scale, L from 0 to 40, has run for a second.
 THEN: The reading is -L dB within 0.3 dB.
 RATIONALE: >>>
@@ -38,7 +38,7 @@ taken for level too.
 UID: MON-002
 TITLE: Bursts
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: >>>
 An isolated burst of sine at full scale follows silence: 5 kHz for 100, 10, 5 or 1.5 ms, or
 10 kHz for 0.5 ms.
@@ -57,7 +57,7 @@ holds five cycles.
 UID: MON-003
 TITLE: The return
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: A 1 kHz sine at its steady reading is removed.
 THEN: >>>
 The reading falls 24 dB in 2.8 s within 0.3 s, at a constant rate: each 6 dB of the fall takes
@@ -72,7 +72,7 @@ that the speed be "approximately constant"; the 0.1 s is this project's own meas
 UID: MON-004
 TITLE: Across frequency
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: A sine at half of full scale has run for a second, at a frequency from 5 Hz to 16 kHz.
 THEN: >>>
 From 31.5 Hz to 16 kHz its reading is that of 1 kHz within 0.3 dB; from 12 Hz to 31.5 Hz within
@@ -88,7 +88,7 @@ left out: at 48,000 frames a second nothing above 24 kHz arrives.
 UID: MON-005
 TITLE: A constant offset
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: A constant offset of up to half of full scale has been present for 12 s.
 THEN: >>>
 Alone it reads the floor, and a 1 kHz sine added to it, the sum within full scale, reads as the
@@ -104,7 +104,7 @@ floor, with a margin.
 UID: MON-006
 TITLE: Either polarity
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: >>>
 A 1 kHz sine whose half-waves of one polarity are clipped to a quarter of their height, its
 mean removed, has run for a second; and the same signal inverted.
@@ -116,7 +116,7 @@ RATIONALE: The standard's reversibility error (2.4): programme is not symmetrica
 UID: MON-007
 TITLE: The floor
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: A reading is given, from reset onward.
 THEN: >>>
 It is a whole number of hundredths of a dB, -9,000 or more. A level below the
@@ -131,7 +131,7 @@ are this project's own: -90 dB is the size of one step of a 16-bit sample.
 UID: MON-008
 TITLE: The report
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: The monitor has measured a period, and another thread asks for the reading.
 THEN: >>>
 A reading is posted at the end of each period. The thread that asks is given the newest reading
@@ -147,7 +147,7 @@ this project's own: 10 ms is the standard's integration time, and no display sho
 UID: MON-009
 TITLE: The interrupt
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: The interrupt hands over a block, whatever the measuring thread is doing.
 THEN: >>>
 The hand-over takes a number of steps fixed by the block's size. It does not wait, take a lock
@@ -162,7 +162,7 @@ overwrites this one.
 UID: MON-010
 TITLE: Fixed memory
 KIND: Promise
-STATUS: Proposed
+STATUS: Accepted
 WHEN: The monitor is linked into an image.
 THEN: >>>
 Its code calls no allocator, throws nothing and uses no run-time type information; all its
@@ -177,7 +177,7 @@ linked image holds the first of these, where a review would have to be repeated.
 UID: MON-011
 TITLE: Blocks lost
 KIND: Limit
-STATUS: Proposed
+STATUS: Accepted
 WHEN: The measuring thread does not run for more than 8 ms, so that 8 blocks wait.
 THEN: >>>
 The interrupt drops each further block whole and counts it. Each reading carries the count of
@@ -194,7 +194,7 @@ are this project's own.
 UID: MON-012
 TITLE: Not a peak detector
 KIND: Limit
-STATUS: Proposed
+STATUS: Accepted
 WHEN: A transient is shorter than 0.5 ms.
 THEN: >>>
 It reads more than 15 dB below its peak, by an amount this document does not state. The
@@ -209,7 +209,7 @@ A programme meter reads short peaks low by design (MON-002, whose shortest burst
 UID: MON-013
 TITLE: Low levels
 KIND: Limit
-STATUS: Proposed
+STATUS: Accepted
 WHEN: A 1 kHz sine has its peaks more than 40 dB below full scale.
 THEN: >>>
 From 40 to 60 dB below, its steady reading is its level within 0.1 dB, and from 60 to 80 dB
@@ -225,7 +225,7 @@ to 60 below and 0.85 dB to 80 below.
 UID: MON-014
 TITLE: A sine locked to the clock
 KIND: Limit
-STATUS: Proposed
+STATUS: Accepted
 WHEN: >>>
 A sine is at exactly 6, 8, 12 or 16 kHz: the rate divided by 8, 6, 4 or 3.
 <<<
