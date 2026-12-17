@@ -2,7 +2,7 @@
 # Copyright 2026 Timothy Place
 """The trace: every requirement and every unit of design has a test that is built and run.
 
-    tools/check_trace.py [--root DIR] [--table]
+    tools/check_trace.py [--root DIR] [--table] [--results JUNIT]
 
 A test says what it is for in a comment directly above its function:
 
@@ -26,11 +26,18 @@ The names are requirements (the UIDs of `example/requirements/*.sdoc`) or units 
 `--table` prints the whole chain for each requirement: the parts the architecture model gives
 it to, the units that answer it, and the tests. The other links of that chain are held by
 check_model.py (requirement to part) and check_design.py (part to unit); this one closes it.
+
+`--results` takes the report of a run (`ctest --output-junit FILE`) and adds a result to each
+row: a test file's result is that of every test of the run whose name starts with the file's,
+so `level_numbers.cpp` answers for `level_numbers` and `level_numbers_are_the_designs`. The
+check then fails as well when a requirement has a test that failed or that the run did not
+hold: a trace says what would be verified, and a result says that it was.
 """
 import argparse
 import pathlib
 import re
 import sys
+import xml.etree.ElementTree
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 REQUIREMENTS = "example/requirements"
@@ -134,14 +141,38 @@ def check(root: pathlib.Path):
     return failures, wanted, designed, tested
 
 
-def table(root: pathlib.Path, wanted: dict, designed: dict, tested: dict) -> str:
+def results(junit: str) -> dict:
+    """Whether each test of a run passed, by its name, from a JUnit report's text."""
+    found = {}
+    for case in xml.etree.ElementTree.fromstring(junit).iter("testcase"):
+        ran = case.get("status", "run") == "run"
+        found[case.get("name", "")] = ran and case.find("failure") is None and case.find("error") is None
+    return found
+
+
+def result_of(tests_of: list, ran: dict) -> str:
+    """passed, FAILED or not run, for the files of one requirement's tests."""
+    verdicts = []
+    for stem in sorted({test.split(".cpp")[0] for test in tests_of}):
+        mine = [passed for name, passed in ran.items() if name == stem or name.startswith(stem + "_")]
+        verdicts.append("not run" if not mine else "passed" if all(mine) else "FAILED")
+    for verdict in ("FAILED", "not run", "passed"):
+        if verdict in verdicts:
+            return verdict
+    return "not run"
+
+
+def table(root: pathlib.Path, wanted: dict, designed: dict, tested: dict, ran: dict | None = None) -> str:
     given = parts(root)
     rows = ["| Requirement | Kind | Part | Unit | Test |", "|---|---|---|---|---|"]
+    if ran is not None:
+        rows = [rows[0] + " Result |", rows[1] + "---|"]
     for uid, fields in wanted.items():
         answering = [unit for unit, said in designed.items() if uid in said["answers"]]
         rows.append(
             f"| {uid} {fields.get('TITLE', '')} | {fields.get('KIND', '')} | {', '.join(sorted(set(given.get(uid, []))))} "
             f"| {', '.join(answering)} | {'; '.join(tested.get(uid, []))} |"
+            + (f" {result_of(tested.get(uid, []), ran)} |" if ran is not None else "")
         )
     return "\n".join(rows)
 
@@ -150,11 +181,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--root", type=pathlib.Path, default=REPO)
     parser.add_argument("--table", action="store_true", help="print the chain for each requirement, in Markdown")
+    parser.add_argument("--results", type=pathlib.Path, metavar="JUNIT",
+                        help="a run's report (ctest --output-junit): each row gains its result")
     arguments = parser.parse_args()
     root = arguments.root.resolve()
     failures, wanted, designed, tested = check(root)
+    ran = results(arguments.results.read_text(encoding="utf-8")) if arguments.results else None
+    if ran is not None:
+        for name in list(wanted) + list(designed):
+            verdict = result_of(tested.get(name, []), ran) if name in tested else "passed"
+            if verdict != "passed":
+                failures.append(f"{name}: a test of it {'failed' if verdict == 'FAILED' else 'was not in the run'}")
     if arguments.table:
-        print(table(root, wanted, designed, tested))
+        print(table(root, wanted, designed, tested, ran))
     for failure in failures:
         print(f"check_trace: {failure}")
     count = len({test for names in tested.values() for test in names})
