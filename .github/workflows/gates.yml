@@ -45,6 +45,11 @@ jobs:
           cmake -S example -B "$RUNNER_TEMP/example"
           cmake --build "$RUNNER_TEMP/example"
           ctest --test-dir "$RUNNER_TEMP/example" --output-on-failure
+      - name: The example's threads, under the thread sanitizer
+        run: |
+          cmake -S example -B "$RUNNER_TEMP/example-tsan" -DMONITOR_SANITIZE=thread
+          cmake --build "$RUNNER_TEMP/example-tsan"
+          ctest --test-dir "$RUNNER_TEMP/example-tsan" --output-on-failure
       - name: The book builds, whole, with every link resolved
         run: |
           (cd book && npm ci)
