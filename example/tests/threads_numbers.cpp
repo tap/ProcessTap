@@ -13,7 +13,7 @@
 namespace {
 
 // The interrupt comes each millisecond; the measuring thread runs after each, but for one gap.
-// @relation(MON-011, scope=function)
+// @relation(MON-011, MON-U04, scope=function)
 unsigned dropped_over(int gap_ms) {
     monitor::block_queue<monitor::block, monitor::blocks_waiting> queue;
     monitor::block frames{};
@@ -27,7 +27,7 @@ unsigned dropped_over(int gap_ms) {
     return queue.dropped();
 }
 
-// @relation(MON-010, scope=function)
+// @relation(MON-010, MON-U06, scope=function)
 void memory() {
     const std::size_t ring = sizeof(monitor::block_queue<monitor::block, monitor::blocks_waiting>);
     const std::size_t box = sizeof(monitor::mailbox<monitor::reading>);

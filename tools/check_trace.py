@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+# Copyright 2026 Timothy Place
+"""The trace: every requirement and every unit of design has a test that is built and run.
+
+    tools/check_trace.py [--root DIR] [--table]
+
+A test says what it is for in a comment directly above its function:
+
+    // @relation(MON-002, MON-012, scope=function)
+    void bursts() {
+
+The names are requirements (the UIDs of `example/requirements/*.sdoc`) or units of a design
+(the anchors of `example/design/*.md`). The check fails when
+
+1. a marker is malformed, or the line under it is not the start of a function;
+2. a marker names something that is neither a requirement nor a unit;
+3. a requirement, Promise or Limit, has no test: a limit nobody pins is a limit nobody knows;
+4. a unit has no test: the code is held to the design by tests, so an untested unit is a
+   design the code may have left;
+5. a test cannot run: its file is not named in the build (`example/CMakeLists.txt`), or its
+   function is never called in its file.
+
+`--table` prints the whole chain for each requirement: the parts the architecture model gives
+it to, the units that answer it, and the tests. The other links of that chain are held by
+check_model.py (requirement to part) and check_design.py (part to unit); this one closes it.
+"""
+import argparse
+import pathlib
+import re
+import sys
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+REQUIREMENTS = "example/requirements"
+DESIGNS = "example/design"
+MODEL = "example/model/monitor.sysml"
+TESTS = "example/tests"
+BUILD = "example/CMakeLists.txt"
+MARKER = re.compile(r"^\s*//\s*@relation\((.*)\)\s*$")
+FUNCTION = re.compile(r"^\s*[\w:<>,&*\s]+?\b(\w+)\s*\([^;]*$")
+
+
+def requirements(root: pathlib.Path) -> dict:
+    """Each requirement's kind and title, by UID."""
+    found = {}
+    for path in sorted((root / REQUIREMENTS).glob("*.sdoc")):
+        for block in path.read_text(encoding="utf-8").split("[REQUIREMENT]")[1:]:
+            fields = dict(re.findall(r"^(UID|TITLE|KIND|STATUS): (.+)$", block, re.M))
+            if "UID" in fields:
+                found[fields["UID"]] = fields
+    return found
+
+
+def units(root: pathlib.Path) -> dict:
+    """Each unit's design, part and the requirements it answers, by ID."""
+    found = {}
+    for path in sorted((root / DESIGNS).glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r'<a id="([A-Z]+-U\d+)"></a>\n(.*?)(?=\n<a id=|\n## )', text, re.S):
+            part = re.search(r"^- Part: `?(\w+)", match.group(2), re.M)
+            answers = re.search(r"^- Answers: (.*)$", match.group(2), re.M)
+            found[match.group(1)] = {
+                "design": path.name,
+                "part": part.group(1) if part else "",
+                "answers": re.findall(r"[A-Z]+-\d+", answers.group(1)) if answers else [],
+            }
+    return found
+
+
+def parts(root: pathlib.Path) -> dict:
+    """The parts the model gives each requirement to."""
+    path = root / MODEL
+    if not path.exists():
+        return {}
+    text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+    usage = dict(re.findall(r"\bpart (\w+)\s*:\s*(\w+)\s*[;{]", text))
+    found = {}
+    for requirement, name in re.findall(r"satisfy '([^']+)' by (\w+)\s*;", text):
+        found.setdefault(requirement, []).append(usage.get(name, name))
+    return found
+
+
+def tests(root: pathlib.Path, failures: list) -> list:
+    """Each marked test as (file, function, names)."""
+    build = (root / BUILD).read_text(encoding="utf-8") if (root / BUILD).exists() else ""
+    found = []
+    for path in sorted((root / TESTS).glob("*.cpp")):
+        lines = path.read_text(encoding="utf-8").split("\n")
+        where = f"{TESTS}/{path.name}"
+        for number, line in enumerate(lines):
+            if "@relation" not in line:
+                continue
+            marker = MARKER.match(line)
+            names = [name.strip() for name in marker.group(1).split(",")] if marker else []
+            if not marker or names[-1:] != ["scope=function"] or len(names) < 2 or "" in names:
+                failures.append(f"{where}:{number + 1}: not '// @relation(ID, ..., scope=function)'")
+                continue
+            function = FUNCTION.match(lines[number + 1]) if number + 1 < len(lines) else None
+            if not function:
+                failures.append(f"{where}:{number + 1}: the line under the marker does not start a function")
+                continue
+            name = function.group(1)
+            calls = sum(len(re.findall(rf"\b{name}\s*\(", other)) for other in lines) - 1
+            if calls < 1:
+                failures.append(f"{where}:{number + 2}: {name}() is never called, so the test does not run")
+            if not re.search(rf"\b{re.escape(path.stem)}\b", build):
+                failures.append(f"{where}: the build ({BUILD}) does not name this file, so its tests do not run")
+            found.append((where, name, names[:-1]))
+    return found
+
+
+def check(root: pathlib.Path):
+    failures = []
+    wanted, designed = requirements(root), units(root)
+    found = tests(root, failures)
+    tested = {}
+    for where, function, names in found:
+        for name in names:
+            if name not in wanted and name not in designed:
+                failures.append(f"{where}: {function}() names {name}, which is neither a requirement nor a unit")
+            tested.setdefault(name, []).append(f"{pathlib.Path(where).name}: {function}()")
+    for uid, fields in wanted.items():
+        if uid not in tested:
+            failures.append(f"{uid} ({fields.get('KIND', '?')}: {fields.get('TITLE', '')}) has no test")
+    for unit, said in designed.items():
+        if unit not in tested:
+            failures.append(f"{unit} ({said['design']}) has no test")
+    return failures, wanted, designed, tested
+
+
+def table(root: pathlib.Path, wanted: dict, designed: dict, tested: dict) -> str:
+    given = parts(root)
+    rows = ["| Requirement | Kind | Part | Unit | Test |", "|---|---|---|---|---|"]
+    for uid, fields in wanted.items():
+        answering = [unit for unit, said in designed.items() if uid in said["answers"]]
+        rows.append(
+            f"| {uid} {fields.get('TITLE', '')} | {fields.get('KIND', '')} | {', '.join(sorted(set(given.get(uid, []))))} "
+            f"| {', '.join(answering)} | {'; '.join(tested.get(uid, []))} |"
+        )
+    return "\n".join(rows)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--root", type=pathlib.Path, default=REPO)
+    parser.add_argument("--table", action="store_true", help="print the chain for each requirement, in Markdown")
+    arguments = parser.parse_args()
+    root = arguments.root.resolve()
+    failures, wanted, designed, tested = check(root)
+    if arguments.table:
+        print(table(root, wanted, designed, tested))
+    for failure in failures:
+        print(f"check_trace: {failure}")
+    count = len({test for names in tested.values() for test in names})
+    print(f"check_trace: {len(wanted)} requirements, {len(designed)} units, {count} tests, {len(failures)} failures")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
