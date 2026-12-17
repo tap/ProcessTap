@@ -41,6 +41,11 @@ words = 2000
 why = "a design is reviewed in one sitting, its cells beside it (check_design.py caps those)"
 
 [[budget]]
+glob = "example/decisions.md"
+words = 1500
+why = "the page of choices; when it is full, the oldest entries move to a file of their year"
+
+[[budget]]
 glob = "CLAUDE.md"
 words = 600
 why = "an agent reads it at every start, and the maintainer keeps it"

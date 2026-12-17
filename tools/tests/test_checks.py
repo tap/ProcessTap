@@ -13,6 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import check_banners  # noqa: E402
 import check_book  # noqa: E402
 import check_budgets  # noqa: E402
+import check_decisions  # noqa: E402
 import check_design  # noqa: E402
 import check_model  # noqa: E402
 import check_no_heap  # noqa: E402
@@ -503,6 +504,88 @@ int main() {
         self.assertEqual(check_trace.result_of(tested["MON-001"], check_trace.results(junit(("other", True)))), "not run")
         skipped = check_trace.results('<testsuite><testcase name="numbers" status="notrun"/></testsuite>')
         self.assertEqual(check_trace.result_of(tested["MON-001"], skipped), "FAILED")
+
+
+class Decisions(Tree):
+    SDOC = """[DOCUMENT]
+[REQUIREMENT]
+UID: MON-001
+TITLE: The scale
+KIND: Promise
+STATUS: Accepted
+WHEN: A sine has run.
+THEN: >>>
+It reads
+0 dB.
+<<<
+RATIONALE: Why.
+
+[REQUIREMENT]
+UID: MON-002
+TITLE: A limit
+KIND: Limit
+STATUS: Proposed
+WHEN: It is quiet.
+THEN: It reads the floor.
+RATIONALE: Why.
+"""
+    ENTRY = """# Decisions
+
+## D-001 The scale
+- Date: 2026-12-17
+- Question: What was found,
+  on two lines.
+- Options: one; or another.
+- Recommended: one.
+- Decision: one.
+- Changed: MON-001.
+"""
+
+    def run_check(self, sdoc=None, entry=None, accepts="MON-001", release=False):
+        self.write(check_decisions.REQUIREMENTS + "/m.sdoc", sdoc or self.SDOC)
+        prints = check_decisions.requirements(self.root)
+        line = "- Accepts: " + ", ".join(f"{uid} {prints[uid]['print']}" for uid in accepts.split()) + "\n" if accepts else ""
+        self.write(check_decisions.DECISIONS, (entry or self.ENTRY) + line)
+        return check_decisions.check(self.root, release)[0]
+
+    def test_an_accepted_requirement_with_its_decision_passes(self):
+        self.assertEqual(self.run_check(), [])
+
+    def test_accepted_with_no_decision_fails(self):
+        self.assertEqual(self.run_check(accepts=""), ["MON-001 is Accepted and no decision accepts it"])
+
+    def test_a_promise_changed_after_it_was_accepted_fails_and_a_rationale_does_not(self):
+        self.run_check()
+        accepted = (self.root / check_decisions.DECISIONS).read_text()
+        self.write(check_decisions.REQUIREMENTS + "/m.sdoc", self.SDOC.replace("RATIONALE: Why.", "RATIONALE: Because.", 1))
+        self.assertEqual(check_decisions.check(self.root)[0], [])
+        self.write(check_decisions.REQUIREMENTS + "/m.sdoc", self.SDOC.replace("0 dB.", "1 dB."))
+        self.write(check_decisions.DECISIONS, accepted)
+        self.assertEqual(check_decisions.check(self.root)[0],
+                         ["MON-001 is Accepted, and its WHEN, THEN or KIND is not what D-001 accepted"])
+
+    def test_a_later_decision_accepts_the_new_text(self):
+        self.run_check()
+        changed = self.SDOC.replace("0 dB.", "1 dB.")
+        self.write(check_decisions.REQUIREMENTS + "/m.sdoc", changed)
+        new = check_decisions.requirements(self.root)["MON-001"]["print"]
+        with open(self.root / check_decisions.DECISIONS, "a") as page:
+            page.write(self.ENTRY.split("\n\n", 1)[1].replace("D-001", "D-002") + f"- Accepts: MON-001 {new}\n")
+        self.assertEqual(check_decisions.check(self.root)[0], [])
+
+    def test_a_malformed_entry_fails(self):
+        self.assertEqual(len(self.run_check(entry=self.ENTRY.replace("- Recommended: one.\n", ""))), 1)
+        self.assertEqual(len(self.run_check(entry=self.ENTRY.replace("2026-12-17", "yesterday"))), 1)
+        self.assertEqual(len(self.run_check(entry=self.ENTRY.replace("D-001", "D-003"))), 1)
+        self.assertEqual(len(self.run_check(entry=self.ENTRY.replace("## D-001 The scale", "## The scale"))), 2)  # and so MON-001 has no decision
+
+    def test_accepting_what_is_not_a_requirement_fails(self):
+        self.write(check_decisions.REQUIREMENTS + "/m.sdoc", self.SDOC)
+        self.write(check_decisions.DECISIONS, self.ENTRY + "- Accepts: MON-009 00000000\n")
+        self.assertIn("D-001: accepts MON-009, which is not a requirement", check_decisions.check(self.root)[0])
+
+    def test_a_release_needs_every_requirement_accepted(self):
+        self.assertEqual(self.run_check(release=True), ["MON-002 is Proposed: a release needs it Accepted"])
 
 
 class NoHeap(unittest.TestCase):

@@ -12,7 +12,7 @@ Look at the three folders. Everything the book describes is in one of them, as t
 
 ```text
 book/        the chapters, in MyST, and myst.yml, their table of contents
-tools/       seven checks, each one Python file, and their own tests
+tools/       eight checks, each one Python file, and their own tests
 example/
   requirements/monitor.sdoc     what the monitor must do
   model/monitor.sysml           its parts, and which requirement each part answers
@@ -120,6 +120,7 @@ maintainer merges. The job's steps are the gates.
 | Model | The model against the tree of files and the `#include` lines, and against the list of requirements | `tools/check_model.py` |
 | Design | Each design's units against the model's parts, and each number in the page against the cell that prints it | `tools/check_design.py` |
 | Trace | Each requirement and each unit against the tests that are built and called | `tools/check_trace.py` |
+| Decisions | Each requirement marked Accepted against the decision that accepted its text | `tools/check_decisions.py` |
 | Code | The code's printed numbers against the design's, line for line, and the tests' verdicts | `cmake`, `ctest` |
 | Threads | The same tests, with real threads, under the thread sanitizer | `ctest`, a second build |
 | No heap | The compiled monitor against the list of symbols an allocator, an exception or run-time type information would need | `tools/check_no_heap.py`, from `ctest` |
@@ -129,7 +130,7 @@ The job takes about a minute. The run on the commit that added the allocator sca
 14:27:53 and ended at 14:28:55
 (`gh api repos/tap/processtap/actions/runs/50074222654/jobs`).
 
-The tools are small enough to read. The seven checks are 1,096 lines of Python between them
+The tools are small enough to read. The eight checks are 1,282 lines of Python between them
 (`wc -l tools/check_*.py`), each one file with no dependency, so you can copy one into your
 own repository as it stands.
 
@@ -167,7 +168,7 @@ Look at the count, and leave the tests themselves.
 A check that never fails is worth nothing, and catenae's model check reported 0 failures over
 a stale model. So each tool here has tests that seed the defect it exists to find and require
 the tool to fail: a file over budget, a part that owns a file that is not there, a design
-whose printed number is not its cell's, a requirement with no test. There are 60 of them
+whose printed number is not its cell's, a requirement with no test. There are 67 of them
 (`python3 -m unittest discover -s tools/tests`), and they are the first gate to run.
 
 ## What no gate holds

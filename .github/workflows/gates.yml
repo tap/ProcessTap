@@ -42,6 +42,8 @@ jobs:
         run: python3 tools/check_design.py
       - name: Every requirement and every unit has a test that runs
         run: python3 tools/check_trace.py
+      - name: The decisions are whole, and what was accepted is what is there
+        run: python3 tools/check_decisions.py
       - name: The example builds, its tests pass, and the code prints the design's numbers
         run: |
           cmake -S example -B "$RUNNER_TEMP/example"
