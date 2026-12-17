@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "monitor/high_pass.h"
@@ -150,6 +151,36 @@ void bursts() {
     const std::vector<int> brief = readings(joined(sine(10000, 12), samples(960, 0)));
     show("  10000 Hz, 0.25 ms", *std::max_element(brief.begin(), brief.end()) - readings(sine(10000, monitor::rate / 2)).back(),
          monitor::floor_level, -1500);
+
+    std::printf("MON-012: 23 frames at full scale after silence, the highest reading wherever they land\n");
+    const auto highest = [](const samples& shape, std::size_t lead) {
+        const std::vector<int> got = readings(joined(joined(samples(lead, 0), shape), samples(960, 0)));
+        return *std::max_element(got.begin(), got.end());
+    };
+    samples alternating;
+    samples halves;
+    for (int i = 0; i < 23; ++i) {
+        alternating.push_back(i % 2 != 0 ? std::int16_t{32767} : std::int16_t{-32768});
+        halves.push_back(i < 11 ? std::int16_t{-32768} : std::int16_t{32767});
+    }
+    const std::pair<const char*, samples> shapes[] = {
+        {"  one polarity", samples(23, 32767)}, {"  alternating", alternating}, {"  two halves", halves}};
+    for (const auto& shape : shapes) {
+        int top = monitor::floor_level;
+        for (std::size_t lead = 0; lead < 480; ++lead) {
+            top = std::max(top, highest(shape.second, lead));
+        }
+        show(shape.first, top, monitor::floor_level, -1250);
+    }
+    for (const int hz : {1000, 8000, 12000}) {
+        int top = monitor::floor_level;
+        for (int k = 0; k < 16; ++k) {
+            for (std::size_t lead = 0; lead < 480; lead += 60) {
+                top = std::max(top, highest(sine(hz, 23, 32767, 2 * pi * k / 16), lead));
+            }
+        }
+        show("  a sine of " + std::to_string(hz) + " Hz", top, monitor::floor_level, -1500);
+    }
 }
 
 // @relation(MON-003, scope=function)
@@ -210,6 +241,58 @@ void across_frequency() {
     }
 }
 
+// The lowest reading of a sine `d` Hz from `hz`, a frequency the rate divided by `q`, over a
+// whole beat after its first second, against `ref`.
+int beat_low(double hz, int q, double d, int ref) {
+    const int beat = static_cast<int>(std::nearbyint(monitor::rate / (q * std::fabs(d))));
+    const std::vector<int> got = readings(sine(hz + d, monitor::rate + std::max(monitor::rate / 2, beat), 16384));
+    return *std::min_element(got.begin() + 99, got.end()) - ref;
+}
+
+int gcd(int a, int b) {
+    return b == 0 ? a : gcd(b, a % b);
+}
+
+// @relation(MON-004, MON-014, scope=function)
+void beside_a_locked_frequency() {
+    std::printf("MON-014: a sine D Hz from a locked frequency, at half scale; its lowest reading over\n");
+    std::printf("a whole beat, against 1 kHz\n");
+    const int ref = readings(sine(1000, monitor::rate, 16384)).back();
+    struct row {
+        int hz;
+        int q;
+        double edge;
+        int limit;
+    };
+    const row table[] = {{6000, 8, 1.5, -60}, {8000, 6, 2.5, -120}, {12000, 4, 4.0, -300}, {16000, 3, 2.5, -120}};
+    char name[40];
+    for (const row& r : table) {
+        const double offsets[] = {0.25, -0.25, r.edge / 2, r.edge, -r.edge, 2 * r.edge};
+        for (int i = 0; i < 6; ++i) {
+            std::snprintf(name, sizeof name, "  %d Hz, D = %g", r.hz, offsets[i]);
+            show(name, beat_low(r.hz, r.q, offsets[i], ref), i < 3 ? r.limit : -30, 30);
+        }
+    }
+    int count = 0;
+    int lowest = 0;
+    for (int q = 3; q < 17; ++q) {
+        for (int p = 1; p < q; ++p) {
+            const double hz = static_cast<double>(monitor::rate) * p / q;
+            if (gcd(p, q) != 1 || hz < 31.5 || hz > 16000 || hz == 6000 || hz == 8000 || hz == 12000 || hz == 16000) {
+                continue;
+            }
+            ++count;
+            for (int k = 0; k < 16; ++k) {
+                const std::vector<int> got = readings(sine(hz, monitor::rate / 2, 16384, 2 * pi * k / (16 * q)));
+                lowest = std::min(lowest, *std::min_element(got.end() - 30, got.end()) - ref);
+            }
+            lowest = std::min(lowest, beat_low(hz, q, 0.25, ref));
+        }
+    }
+    std::printf("every other ratio of the rate with a denominator to 16, %d of them, locked and 0.25 Hz off\n", count);
+    show("  the lowest reading", lowest, -30, 30);
+}
+
 // @relation(MON-005, scope=function)
 void a_constant_offset() {
     std::printf("MON-005: an offset of half scale for 12 s, alone and under a 1 kHz sine at -20 dB\n");
@@ -252,6 +335,7 @@ int main() {
     bursts();
     the_return();
     across_frequency();
+    beside_a_locked_frequency();
     a_constant_offset();
     either_polarity();
     return failures == 0 ? 0 : 1;

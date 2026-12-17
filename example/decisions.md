@@ -40,3 +40,30 @@ merges, and that merge is the record of who decided.
 - Accepts: MON-001 4ee17578, MON-002 f9386ecf, MON-003 dc38210e, MON-004 1a51215a, MON-005
   28e75ec0, MON-006 fed17170, MON-007 059e1df0, MON-008 03399dee, MON-009 67c8391a, MON-010
   4c979f5b, MON-011 45e69927, MON-012 eab282d1, MON-013 cf765033, MON-014 7ff0639d
+
+## D-004 MON-014 beside a locked frequency
+- Date: 2026-12-17
+- Question: A review found that a sine within a few hertz of a locked frequency reads as low as
+  one at it, and rises and falls: at 12,000.25 Hz from +0.18 to -2.60 dB once a second. MON-014
+  said "exactly", so MON-004's 0.3 dB did not hold there (review of 2026-12-17, R1).
+- Options: restate MON-014 as a band about each frequency; or the filter D-001 declined.
+- Recommended: the band, its widths from a sweep in the level design made before the words.
+- Decision: the band. The sweep reads -0.26 dB or better from 1.5 Hz off 6 kHz, 2.5 Hz off 8
+  and 16 kHz, and 4 Hz off 12 kHz, and -0.27 dB at worst at the 23 other ratios of the rate.
+- Changed: MON-014's WHEN and THEN; one word of MON-004; `level.md`'s sweep, limits and the
+  rows `level_numbers.cpp` prints.
+- Accepts: MON-004 3de711a9, MON-014 03dc0225
+
+## D-005 MON-012 by the transient's shape
+- Date: 2026-12-17
+- Question: MON-012 said any transient under 0.5 ms reads more than 15 dB below its peak. A
+  full-scale pulse held for 0.48 ms reads 12.9 dB below a full-scale sine; bursts of a sine
+  hold the 15 dB (review of 2026-12-17, R2).
+- Options: restate MON-012 by shape, with the pulse's figure; or shorten the meter's rise,
+  which MON-002's table fixes.
+- Recommended: restate, and test both shapes.
+- Decision: restate. Any shape reads more than 12.5 dB below a sine of the same peak, and a
+  burst of a sine of 1 kHz or more than 15 dB below.
+- Changed: MON-012's WHEN and THEN; `level.md`'s rows for three shapes and three sines, and
+  the same rows from `level_numbers.cpp`.
+- Accepts: MON-012 7a7161b2

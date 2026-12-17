@@ -7,7 +7,7 @@ It is built in the book's order, so what is here is what has been written so far
 | Work product | Where | State |
 |---|---|---|
 | Requirements | `requirements/monitor.sdoc`, in the grammar `requirements/monitor.sgra` | 14, accepted by the decision D-003 |
-| Decisions | `decisions.md` | three, each with its question, options, recommendation and choice; the third accepts the fourteen requirements |
+| Decisions | `decisions.md` | five, each with its question, options, recommendation and choice; the third accepts the fourteen requirements, and the last two restate two limits after a review |
 | Reviews | `reviews/2026-12-17.md` | one adversarial review: seventeen findings that survived their verifiers, two of them choices for the maintainer |
 | Architecture model | `model/monitor.sysml`; `model/requirements.sysml` is generated | five parts, each with its files written |
 | Detailed design | `design/level.md`, the arithmetic, and `design/threads.md`, the threads: six units, each over a model that runs in its page | written before the code, which is held to them |
