@@ -9,7 +9,7 @@ It is built in the book's order, so what is here is what has been written so far
 | Requirements | `requirements/monitor.sdoc`, in the grammar `requirements/monitor.sgra` | 14, each Proposed until the maintainer accepts it |
 | Architecture model | `model/monitor.sysml`; `model/requirements.sysml` is generated | five parts, each with its files written |
 | Detailed design | `design/level.md`, the arithmetic, and `design/threads.md`, the threads: six units, each over a model that runs in its page | written before the code, which is held to them |
-| Code and tests | `include/monitor/`, `tests/`, built by `CMakeLists.txt` | C++17, all five parts written. `tests/level_numbers.cpp` and `tests/threads_numbers.cpp` print their designs' numbers from the code; `tests/threads_stress.cpp` runs it beside real threads, in CI under the thread sanitizer too |
+| Code and tests | `include/monitor/`, `tests/`, built by `CMakeLists.txt` | C++17, all five parts written. `tests/level_numbers.cpp` and `tests/threads_numbers.cpp` print their designs' numbers from the code; `tests/threads_stress.cpp` runs it beside real threads, in CI under the thread sanitizer too; `tests/monitor_image.cpp` is the monitor alone, compiled and scanned for an allocator |
 
 The meter's figures are those of EBU Tech 3205-E (second edition, 1979), normal mode. A
 requirement's rationale names the clause, or says that the figure is this project's own.
