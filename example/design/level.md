@@ -237,6 +237,8 @@ for hz, ms, below, tolerance in TABLE:
     worst = [burst(hz, ms, lead) for lead in (0, 120, 240, 479)]
     for got in (min(worst), max(worst)):
         show(f"  {hz} Hz, {ms} ms", got, -below - tolerance, -below + tolerance)
+print("MON-012: a burst of 10 kHz for 0.25 ms, below the same sine's steady reading")
+show("  10000 Hz, 0.25 ms", burst(10000, 0.25, 0), FLOOR, -1500)
 print("the same with one level, its rise the one that reads the 10 ms burst nearest 2 dB low")
 one = min(range(200, 300), key=lambda rise: abs(burst(5000, 10, 0, rise, rise) + 200))
 for hz, ms, below, tolerance in TABLE:
@@ -262,6 +264,8 @@ MON-002: the highest reading of a burst, below the same sine's steady reading
   5000 Hz, 1.5 ms        -937  allowed  -1000 to   -800  holds
   10000 Hz, 0.5 ms      -1647  allowed  -1900 to  -1500  holds
   10000 Hz, 0.5 ms      -1643  allowed  -1900 to  -1500  holds
+MON-012: a burst of 10 kHz for 0.25 ms, below the same sine's steady reading
+  10000 Hz, 0.25 ms     -2167  allowed  -9000 to  -1500  holds
 the same with one level, its rise the one that reads the 10 ms burst nearest 2 dB low
   5000 Hz, 100 ms          -1  allowed    -50 to     50  holds
   5000 Hz, 10 ms         -200  allowed   -250 to   -150  holds

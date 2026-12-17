@@ -40,6 +40,8 @@ jobs:
           PROCESSTAP_OPENSYSML="$RUNNER_TEMP/opensysml/sysml" python3 tools/check_model.py
       - name: The design's units agree with the model, and its numbers are its cells'
         run: python3 tools/check_design.py
+      - name: Every requirement and every unit has a test that runs
+        run: python3 tools/check_trace.py
       - name: The example builds, its tests pass, and the code prints the design's numbers
         run: |
           cmake -S example -B "$RUNNER_TEMP/example"

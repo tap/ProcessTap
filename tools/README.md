@@ -11,12 +11,14 @@ another repository as it stands. Each says in its opening comment what it holds 
 | `check_book.py` | Every chapter is in the table of contents, its links to files resolve, and MyST builds it with no warning | `book/myst.yml` |
 | `check_model.py` | The architecture model is valid, every file has one owning part, includes follow the model's dependencies and every dependency is used, every requirement is satisfied by a part | `example/model/`, OpenSysML from `fetch_opensysml.sh` |
 | `check_design.py` | A design has the fixed sections, its units name parts and files of the model and answer exactly the requirements the model gives their part, every cell belongs to a unit, and every number in the page is what its cells print | `example/design/`, `example/model/monitor.sysml` |
+| `check_trace.py` | Every requirement, Promise or Limit, and every unit of design is named by a test that the build names and that is called; `--table` prints requirement, part, unit and test | `example/requirements/`, `example/design/`, `example/tests/` |
 | `check_banners.py` | The copyright banner in each source and page, and that no licence is named | `--holder` |
 
 ```sh
 python3 tools/check_budgets.py
 python3 tools/check_banners.py
 python3 tools/check_design.py            # --write runs the cells and writes their outputs
+python3 tools/check_trace.py             # --table prints the whole chain
 python3 tools/check_design.py --printed-by PROGRAM DESIGN   # a test's output is the design's, line for line
 (cd book && npm ci) && python3 tools/check_book.py
 python3 -m unittest discover -s tools/tests    # each check shown to fail on its defect

@@ -146,6 +146,10 @@ void bursts() {
         show(name, least, -r.low - r.tolerance, -r.low + r.tolerance);
         show(name, most, -r.low - r.tolerance, -r.low + r.tolerance);
     }
+    std::printf("MON-012: a burst of 10 kHz for 0.25 ms, below the same sine's steady reading\n");
+    const std::vector<int> brief = readings(joined(sine(10000, 12), samples(960, 0)));
+    show("  10000 Hz, 0.25 ms", *std::max_element(brief.begin(), brief.end()) - readings(sine(10000, monitor::rate / 2)).back(),
+         monitor::floor_level, -1500);
 }
 
 // @relation(MON-003, scope=function)

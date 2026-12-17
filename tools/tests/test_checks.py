@@ -15,6 +15,7 @@ import check_book  # noqa: E402
 import check_budgets  # noqa: E402
 import check_design  # noqa: E402
 import check_model  # noqa: E402
+import check_trace  # noqa: E402
 
 
 class Tree(unittest.TestCase):
@@ -396,5 +397,89 @@ TWICE = 2 * K
         self.assertEqual(self.run_check(written), [])
 
 
+class Trace(Tree):
+    SDOC = """[DOCUMENT]
+[REQUIREMENT]
+UID: MON-001
+TITLE: The scale
+KIND: Promise
+STATUS: Proposed
+
+[REQUIREMENT]
+UID: MON-002
+TITLE: A limit
+KIND: Limit
+STATUS: Proposed
+"""
+    DESIGN = """## 2. The units
+
+<a id="MON-U01"></a>
+### The unit (MON-U01)
+- Part: `Meter`
+- Answers: MON-001, MON-002
+
+## 3. The design and why
+"""
+    TEST = """// @relation(MON-001, MON-U01, scope=function)
+void the_scale() {
+}
+
+// @relation(MON-002, scope=function)
+static int a_limit(int x) {
+    return x;
+}
+
+int main() {
+    the_scale();
+    return a_limit(0);
+}
+"""
+
+    def run_check(self, test=None, build="add_executable(numbers tests/numbers.cpp)\n"):
+        self.write("example/requirements/m.sdoc", self.SDOC)
+        self.write("example/design/d.md", self.DESIGN)
+        self.write("example/tests/numbers.cpp", self.TEST if test is None else test)
+        self.write("example/CMakeLists.txt", build)
+        return check_trace.check(self.root)[0]
+
+    def assert_fails(self, expected, **changed):
+        failures = self.run_check(**changed)
+        self.assertEqual(len(failures), 1, failures)
+        self.assertIn(expected, failures[0])
+
+    def test_a_trace_that_is_whole_passes(self):
+        self.assertEqual(self.run_check(), [])
+
+    def test_a_requirement_or_a_limit_with_no_test_fails(self):
+        self.assert_fails("MON-002 (Limit: A limit) has no test",
+                          test=self.TEST.replace("// @relation(MON-002, scope=function)\n", ""))
+
+    def test_a_unit_with_no_test_fails(self):
+        self.assert_fails("MON-U01 (d.md) has no test", test=self.TEST.replace("MON-001, MON-U01,", "MON-001,"))
+
+    def test_a_marker_that_names_nothing_known_fails(self):
+        self.assert_fails("MON-009, which is neither", test=self.TEST.replace("MON-001, MON-U01,", "MON-001, MON-U01, MON-009,"))
+
+    def test_a_malformed_marker_or_one_not_above_a_function_fails(self):
+        failures = self.run_check(test=self.TEST.replace("MON-002, scope=function", "MON-002"))
+        self.assertTrue(any("not '// @relation" in f for f in failures), failures)
+        failures = self.run_check(test=self.TEST.replace("static int a_limit(int x) {", "\nstatic int a_limit(int x) {"))
+        self.assertTrue(any("does not start a function" in f for f in failures), failures)
+
+    def test_a_test_that_is_never_called_or_never_built_fails(self):
+        self.assert_fails("the_scale() is never called", test=self.TEST.replace("    the_scale();\n", ""))
+        failures = self.run_check(build="add_executable(other tests/other.cpp)\n")
+        self.assertEqual(len(failures), 2, failures)
+        self.assertIn("does not name this file", failures[0])
+
+    def test_the_table_shows_the_chain(self):
+        self.write(check_trace.MODEL, "part def Meter { }\npart def Whole { part meter : Meter;\n satisfy 'MON-001' by meter; }")
+        self.run_check()
+        _, wanted, designed, tested = check_trace.check(self.root)
+        row = check_trace.table(self.root, wanted, designed, tested).split("\n")[2]
+        self.assertEqual(row, "| MON-001 The scale | Promise | Meter | MON-U01 | numbers.cpp: the_scale() |")
+
+
 if __name__ == "__main__":
     unittest.main()
+

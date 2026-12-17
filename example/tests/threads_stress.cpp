@@ -41,7 +41,7 @@ words all(std::uint32_t number) {
     return value;
 }
 
-// @relation(MON-009, MON-011, scope=function)
+// @relation(MON-009, MON-011, MON-U04, scope=function)
 void the_queue() {
     constexpr std::uint32_t pushes = 200000;
     monitor::block_queue<words, 8> queue;
@@ -75,7 +75,7 @@ void the_queue() {
     expect(popped + queue.dropped() == pushes, "the queue: every block pushed is popped or counted");
 }
 
-// @relation(MON-008, scope=function)
+// @relation(MON-008, MON-U05, scope=function)
 void the_mailbox() {
     constexpr std::uint32_t posts = 200000;
     monitor::mailbox<words> box;
@@ -107,7 +107,7 @@ void the_mailbox() {
 }
 
 // A second of a 1 kHz sine at full scale through the three calls, each on its own thread.
-// @relation(MON-001, MON-008, MON-010, MON-011, scope=function)
+// @relation(MON-001, MON-008, MON-010, MON-011, MON-U06, scope=function)
 void the_monitor() {
     static monitor::level_monitor meter; // static: all its memory has a size the compiler knows
     static_assert(sizeof(meter) <= 848, "the design's 840 bytes, and what alignment adds");
