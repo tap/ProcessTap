@@ -23,8 +23,8 @@ class block_queue {
     static_assert(std::atomic<std::uint32_t>::is_always_lock_free, "neither side may wait for a lock");
 
   public:
-    /// The pushing thread only. Whether the value went in. One load, one copy and one store,
-    /// or one load and one store when it drops: nothing here depends on the popper.
+    /// The pushing thread only. Whether the value went in. Two loads, one copy and one store,
+    /// or three loads and one store when it drops: nothing here depends on the popper.
     bool push(const T& value) noexcept {
         const std::uint32_t tail = m_tail.load(std::memory_order_relaxed);
         if (tail - m_head.load(std::memory_order_acquire) == Size) {

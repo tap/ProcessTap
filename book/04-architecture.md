@@ -39,12 +39,13 @@ Look at this part. The other four read the same way.
 
 ```text
 part def BlockQueue {
-    doc /* A ring of 8 blocks between one thread that pushes and one that pops. Neither
-         * waits: a push into a full ring drops the block and counts it. It knows nothing of
-         * audio. */
+    doc /* A ring between one thread that pushes and one that pops; its size is the
+         * monitor's to choose. Neither waits: a push into a full ring drops the value and
+         * counts it, and any thread may read the count. It knows nothing of audio. */
     @Owns { paths = "example/include/monitor/block_queue.h"; }
     port pushed : ~BlockPort;
     port popped : BlockPort;
+    port dropped : CountPort;
 }
 ```
 
@@ -76,14 +77,15 @@ part def LevelMonitor {
     part measuring : Thread;
     part reader : Thread;
 
-    connect queue.popped to highPass.input;
     connect highPass.output to meter.input;
-    connect meter.output to mailbox.posted;
 
     message handOver of Block from interrupt to queue;
-    message pop of Block from measuring to queue;
+    message pop of Block from queue to measuring;
+    message sample of Sample from measuring to highPass;
+    message level of Level from meter to measuring;
+    message count of Count from queue to measuring;
     message post of Reading from measuring to mailbox;
-    message take of Reading from reader to mailbox;
+    message take of Reading from mailbox to reader;
 
     satisfy 'MON-009' by queue;
     satisfy 'MON-011' by queue;
@@ -92,9 +94,9 @@ part def LevelMonitor {
 dependency from LevelMonitor to BlockQueue;
 ```
 
-The excerpt leaves out the comments and twelve more `satisfy` lines. Read the four `message`
-lines as a table: the queue is touched by two threads and the mailbox by two, and the filter
-and the meter by one only. That is the whole concurrency design at this level. It tells you
+The excerpt leaves out the comments and seventeen more `satisfy` lines. Read the seven
+`message` lines as a table, each running the way its payload moves: the queue is touched by two
+threads and the mailbox by two, and the filter and the meter by one only. That is the whole concurrency design at this level. It tells you
 that two parts need a design about threads and two do not, before either is written.
 
 `satisfy` says which part answers a requirement. `dependency` says which part may use which.
@@ -212,7 +214,7 @@ SWE.2, has five base practices.
 | Practice | Where the evidence is |
 |---|---|
 | BP1 Specify static aspects | The parts, their ports and what each carries, the connections and the dependencies |
-| BP2 Specify dynamic aspects | The three threads and the four messages; the behaviour across threads is in the design of the threads |
+| BP2 Specify dynamic aspects | The three threads and the seven messages; the behaviour across threads is in the design of the threads |
 | BP3 Analyze software architecture | The `doc` sentences that say what a part does not know; the designs' models, for timing and memory |
 | BP4 Ensure consistency and establish bidirectional traceability | The `satisfy` lines, held in both directions by `check_model.py`; ownership and includes, for consistency with the code |
 | BP5 Communicate agreed software architecture | The pull request that carried the model |
