@@ -77,7 +77,7 @@ WHEN: A sine at half of full scale has run for a second, at a frequency from 5 H
 THEN: >>>
 From 31.5 Hz to 16 kHz its reading is that of 1 kHz within 0.3 dB; from 12 Hz to 31.5 Hz within
 2 dB; and below 12 Hz it is no higher than at 12 Hz and falls as the frequency does. MON-014
-names four frequencies at which the first of these does not hold.
+names four frequencies near which the first of these does not hold.
 <<<
 RATIONALE: >>>
 The standard's amplitude-frequency response (2.3). Its clause on the response above 16 kHz is
@@ -195,14 +195,14 @@ UID: MON-012
 TITLE: Not a peak detector
 KIND: Limit
 STATUS: Accepted
-WHEN: A transient is shorter than 0.5 ms.
+WHEN: A transient shorter than 0.5 ms follows silence.
 THEN: >>>
-It reads more than 15 dB below its peak, by an amount this document does not state. The
-monitor does not detect overload.
+Whatever its shape, it reads more than 12.5 dB below a sine of the same peak, and a burst of a
+sine of 1 kHz or more reads more than 15 dB below. The monitor does not detect overload.
 <<<
 RATIONALE: >>>
-A programme meter reads short peaks low by design (MON-002, whose shortest burst may read 15 to
-19 dB low). A user who needs the largest sample needs a different meter.
+A programme meter reads short peaks low by design (MON-002); a pulse held at its peak reads
+highest. A user who needs the largest sample needs a different meter.
 <<<
 
 [REQUIREMENT]
@@ -217,8 +217,7 @@ below within 1 dB. Further down the reading does not rise as the level falls.
 <<<
 RATIONALE: >>>
 A 16-bit sample has few steps left at these levels, and the arithmetic after it adds its own
-rounding. The figures are the detailed design's, measured at each whole dB: 0.05 dB at worst
-to 60 below and 0.85 dB to 80 below.
+rounding. The figures are the detailed design's, measured at each whole dB.
 <<<
 
 [REQUIREMENT]
@@ -227,16 +226,16 @@ TITLE: A sine locked to the clock
 KIND: Limit
 STATUS: Accepted
 WHEN: >>>
-A sine is at exactly 6, 8, 12 or 16 kHz: the rate divided by 8, 6, 4 or 3.
+A sine is within 1.5 Hz of 6 kHz, 2.5 Hz of 8 or 16 kHz, or 4 Hz of 12 kHz: the rate divided
+by 8, 6, 3 or 4.
 <<<
 THEN: >>>
-By its phase against the clock, its reading is below that of 1 kHz by up to 0.6 dB at 6 kHz,
-1.2 dB at 8 and 16 kHz, and 3.0 dB at 12 kHz. It is never more than 0.3 dB above.
+Its reading is below that of 1 kHz by up to 0.6 dB near 6 kHz, 1.2 dB near 8 and 16 kHz, and
+3.0 dB near 12 kHz, and rises and falls unless the frequency is exact. It is never more than
+0.3 dB above.
 <<<
 RATIONALE: >>>
-Such a sine is sampled at the same few points of every cycle, and those may miss its peaks; at
-12 kHz all four can sit 3 dB under them. Any other frequency drifts across the points and reads
-as MON-004 says. Programme is not locked to the converter's clock, so the monitor carries no
-filter to raise the rate for this. The figures are the detailed design's, measured over 16
-phases.
+Such a sine is sampled at nearly the same few points of every cycle, and those may miss its
+peaks; at 12 kHz all four can sit 3 dB under them. Programme is not locked to the clock, so the
+monitor carries no filter to raise the rate. The figures are the detailed design's.
 <<<

@@ -64,9 +64,9 @@ A **Promise** says what the software does. Ten of the monitor's fourteen are pro
 | Limit | What it admits |
 |---|---|
 | MON-011 Blocks lost | If the measuring thread is held for more than 8 ms, blocks are dropped and counted |
-| MON-012 Not a peak detector | A transient shorter than 0.5 ms reads more than 15 dB low; this is not an overload detector |
+| MON-012 Not a peak detector | A transient shorter than 0.5 ms reads more than 12.5 dB low, a burst of a sine more than 15; this is not an overload detector |
 | MON-013 Low levels | Below 60 dB under full scale the reading is within 1 dB, not 0.1 |
-| MON-014 A sine locked to the clock | At exactly 6, 8, 12 or 16 kHz a sine can read up to 3.0 dB low |
+| MON-014 A sine locked to the clock | Within a few hertz of 6, 8, 12 or 16 kHz a sine can read up to 3.0 dB low |
 
 Every piece of software has such edges. Usually they live in a developer's head, a code
 comment or a closed ticket, and the user finds them. Written as requirements they get the same
@@ -150,8 +150,8 @@ a line for each figure, with the measured value and the allowed range. The code'
 the same lines from the compiled code. A check fails when a line the code prints is not a line
 of the design. So MON-014's "3.0 dB at 12 kHz" is a bound, the design's page shows the measured
 -2.81, and a change that moves the measurement by a hundredth of a decibel fails CI even while
-it stays inside the bound. A limit's rationale says "measured" and names how: at each whole
-decibel, over sixteen phases.
+it stays inside the bound. A limit's rationale says the figures are the design's, and the
+design's page names how each was measured: at each whole decibel, over sixteen phases.
 
 ## What no check holds
 

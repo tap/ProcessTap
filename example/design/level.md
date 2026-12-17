@@ -93,7 +93,7 @@ lacks and falls at a constant rate in dB is the textbook meter (Zölzer, *Digita
 Processing*, ch. 7), and it can be set to read a 10 ms burst 2 dB low as the standard defines
 the integration time. Set so, it reads the two shortest bursts lower than MON-002 allows: the
 last lines of the MON-002 cell below show it. A single level has one free number and the table
-has four rows. So there are two levels, a fast one that takes 1/32 of what it lacks and a slow
+has five rows. So there are two levels, a fast one that takes 1/32 of what it lacks and a slow
 one that takes 225/32768, and the reading is of their sum with the slow one weighted four
 times. The three numbers were fitted by the model to the table, and the worst row sits at 44 %
 of its tolerance. Both levels fall by the same factor, so the return stays one constant rate.
@@ -239,6 +239,15 @@ for hz, ms, below, tolerance in TABLE:
         show(f"  {hz} Hz, {ms} ms", got, -below - tolerance, -below + tolerance)
 print("MON-012: a burst of 10 kHz for 0.25 ms, below the same sine's steady reading")
 show("  10000 Hz, 0.25 ms", burst(10000, 0.25, 0), FLOOR, -1500)
+print("MON-012: 23 frames at full scale after silence, the highest reading wherever they land")
+SHAPES = (("one polarity", [32767] * 23), ("alternating", [32767 if i % 2 else -32768 for i in range(23)]),
+          ("two halves", [-32768] * 11 + [32767] * 12))
+for name, shape in SHAPES:
+    show(f"  {name}", max(max(readings([0] * lead + shape + [0] * 960)) for lead in range(480)), FLOOR, -1250)
+for hz in (1000, 8000, 12000):
+    tops = [max(readings([0] * lead + sine(hz, 23, 32767, 2 * math.pi * k / 16) + [0] * 960))
+            for k in range(16) for lead in range(0, 480, 60)]
+    show(f"  a sine of {hz} Hz", max(tops), FLOOR, -1500)
 print("the same with one level, its rise the one that reads the 10 ms burst nearest 2 dB low")
 one = min(range(200, 300), key=lambda rise: abs(burst(5000, 10, 0, rise, rise) + 200))
 for hz, ms, below, tolerance in TABLE:
@@ -266,6 +275,13 @@ MON-002: the highest reading of a burst, below the same sine's steady reading
   10000 Hz, 0.5 ms      -1643  allowed  -1900 to  -1500  holds
 MON-012: a burst of 10 kHz for 0.25 ms, below the same sine's steady reading
   10000 Hz, 0.25 ms     -2167  allowed  -9000 to  -1500  holds
+MON-012: 23 frames at full scale after silence, the highest reading wherever they land
+  one polarity          -1297  allowed  -9000 to  -1250  holds
+  alternating           -1292  allowed  -9000 to  -1250  holds
+  two halves            -1291  allowed  -9000 to  -1250  holds
+  a sine of 1000 Hz     -1644  allowed  -9000 to  -1500  holds
+  a sine of 8000 Hz     -1637  allowed  -9000 to  -1500  holds
+  a sine of 12000 Hz    -1593  allowed  -9000 to  -1500  holds
 the same with one level, its rise the one that reads the 10 ms burst nearest 2 dB low
   5000 Hz, 100 ms          -1  allowed    -50 to     50  holds
   5000 Hz, 10 ms         -200  allowed   -250 to   -150  holds
@@ -295,6 +311,26 @@ for hz, low, high in ((5, None, None), (8, None, None), (12, -200, 200), (20, -2
     else:
         print(f"  {hz:<8} Hz {min(tail):>6} {max(tail):>6}  allowed {low:>5} to {high:>4}  "
               f"{'holds' if low <= min(tail) and max(tail) <= high else 'FAILS'}{'' if low == -30 or hz < 100 else '  (MON-014)'}")
+
+print("MON-014: a sine D Hz from a locked frequency, at half scale; its lowest reading over")
+print("a whole beat, against 1 kHz")
+
+
+def beat_low(hz, q, d):
+    return min(readings(sine(hz + d, RATE + max(RATE // 2, round(RATE / (q * abs(d)))), 16384))[99:]) - ref
+
+
+for hz, q, edge, limit in ((6000, 8, 1.5, -60), (8000, 6, 2.5, -120), (12000, 4, 4.0, -300), (16000, 3, 2.5, -120)):
+    for d in (0.25, -0.25, edge / 2):
+        show(f"  {hz} Hz, D = {d:g}", beat_low(hz, q, d), limit, 30)
+    for d in (edge, -edge, 2 * edge):
+        show(f"  {hz} Hz, D = {d:g}", beat_low(hz, q, d), -30, 30)
+others = [(RATE * p / q, q) for q in range(3, 17) for p in range(1, q)
+          if math.gcd(p, q) == 1 and 31.5 <= RATE * p / q <= 16000 and RATE * p / q not in (6000, 8000, 12000, 16000)]
+lows = [min(min(min(readings(sine(hz, RATE // 2, 16384, 2 * math.pi * k / (16 * q)))[-30:]) for k in range(16)) - ref,
+            beat_low(hz, q, 0.25)) for hz, q in others]
+print(f"every other ratio of the rate with a denominator to 16, {len(others)} of them, locked and 0.25 Hz off")
+show("  the lowest reading", min(lows), -30, 30)
 
 print("MON-005: an offset of half scale for 12 s, alone and under a 1 kHz sine at -20 dB")
 show("  alone", readings([16384] * (12 * RATE))[-1], FLOOR, FLOOR)
@@ -326,6 +362,34 @@ phases, against 1 kHz
   12000    Hz   -281     18  allowed  -300 to   30  holds  (MON-014)
   15000    Hz     -4      5  allowed   -30 to   30  holds
   16000    Hz   -106     16  allowed  -120 to   30  holds  (MON-014)
+MON-014: a sine D Hz from a locked frequency, at half scale; its lowest reading over
+a whole beat, against 1 kHz
+  6000 Hz, D = 0.25       -50  allowed    -60 to     30  holds
+  6000 Hz, D = -0.25      -50  allowed    -60 to     30  holds
+  6000 Hz, D = 0.75       -39  allowed    -60 to     30  holds
+  6000 Hz, D = 1.5        -22  allowed    -30 to     30  holds
+  6000 Hz, D = -1.5       -22  allowed    -30 to     30  holds
+  6000 Hz, D = 3          -10  allowed    -30 to     30  holds
+  8000 Hz, D = 0.25      -105  allowed   -120 to     30  holds
+  8000 Hz, D = -0.25     -105  allowed   -120 to     30  holds
+  8000 Hz, D = 1.25       -46  allowed   -120 to     30  holds
+  8000 Hz, D = 2.5        -22  allowed    -30 to     30  holds
+  8000 Hz, D = -2.5       -22  allowed    -30 to     30  holds
+  8000 Hz, D = 5          -10  allowed    -30 to     30  holds
+  12000 Hz, D = 0.25     -259  allowed   -300 to     30  holds
+  12000 Hz, D = -0.25    -259  allowed   -300 to     30  holds
+  12000 Hz, D = 2         -55  allowed   -300 to     30  holds
+  12000 Hz, D = 4         -26  allowed    -30 to     30  holds
+  12000 Hz, D = -4        -26  allowed    -30 to     30  holds
+  12000 Hz, D = 8         -12  allowed    -30 to     30  holds
+  16000 Hz, D = 0.25     -105  allowed   -120 to     30  holds
+  16000 Hz, D = -0.25    -105  allowed   -120 to     30  holds
+  16000 Hz, D = 1.25      -46  allowed   -120 to     30  holds
+  16000 Hz, D = 2.5       -22  allowed    -30 to     30  holds
+  16000 Hz, D = -2.5      -22  allowed    -30 to     30  holds
+  16000 Hz, D = 5         -10  allowed    -30 to     30  holds
+every other ratio of the rate with a denominator to 16, 23 of them, locked and 0.25 Hz off
+  the lowest reading      -27  allowed    -30 to     30  holds
 MON-005: an offset of half scale for 12 s, alone and under a 1 kHz sine at -20 dB
   alone                 -9000  allowed  -9000 to  -9000  holds
   with the sine         -2000  allowed  -2000 to  -2000  holds
@@ -340,10 +404,16 @@ MON-006: a 1 kHz sine with one polarity clipped to a quarter, and inverted
   cell tries four places and prints the lowest and highest.
 - A sine at exactly the rate divided by 3, 4, 6 or 8 is sampled at the same few points of
   every cycle, and by its phase those may miss its peaks: it reads up to 2.8 dB low at 12 kHz,
-  1.1 at 8 and 16 kHz and 0.5 at 6 kHz (MON-014). At the rate divided by 5 or 10 it stays
-  within MON-004, and a sine at any other frequency drifts across the points and reads true.
-  This is the sampling, not the detector, and only a rate change ahead of the detector
-  removes it.
+  1.1 at 8 and 16 kHz and 0.5 at 6 kHz (MON-014). A sine close by drifts across the points
+  slowly, and the meter follows each dip: 0.25 Hz off it reads as low once in every beat, and
+  it is back within MON-004 from 1.5 Hz off 6 kHz, 2.5 Hz off 8 and 16 kHz and 4 Hz off 12 kHz.
+  The first draft of this page said that any other frequency reads true; a review swept it
+  and it does not. At the 23 other ratios of the rate with a denominator to 16 the reading
+  stays within MON-004, at 0.27 dB at worst. This is the sampling, not the detector, and only
+  a rate change ahead of the detector removes it.
+- A transient under 0.5 ms reads low by its shape (MON-012). A pulse held at full scale for 23
+  frames reads 12.97 dB under a full-scale sine wherever it lands, two halves of opposite
+  polarity 12.91, and a burst of a sine of 1 kHz or more at least 15.93.
 - A full-wave detector reads both polarities alike, so MON-006 holds with nothing to spare
   or to tune: the 0 the cell prints is exact.
 - Below 60 dB under full scale a sine is a few steps high and reads as the steps it became.
@@ -357,3 +427,6 @@ MON-006: a 1 kHz sine with one polarity clipped to a quarter, and inverted
    and MON-013 now does.
 3. **MON-012's "15 to 19 dB": decided.** It is the table's tolerance, and the model reads
    that burst 16.4 to 16.5 dB low. The maintainer accepted MON-012 as it stands.
+4. **MON-014 beside a locked frequency, and MON-012 by shape: decided.** A review of
+   2026-12-17 found both worded past what the model had measured. The maintainer chose to
+   restate each from a sweep made here first (D-004, D-005).
