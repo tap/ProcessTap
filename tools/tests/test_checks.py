@@ -15,6 +15,7 @@ import check_book  # noqa: E402
 import check_budgets  # noqa: E402
 import check_design  # noqa: E402
 import check_model  # noqa: E402
+import check_no_heap  # noqa: E402
 import check_trace  # noqa: E402
 
 
@@ -458,7 +459,7 @@ int main() {
         self.assert_fails("MON-U01 (d.md) has no test", test=self.TEST.replace("MON-001, MON-U01,", "MON-001,"))
 
     def test_a_marker_that_names_nothing_known_fails(self):
-        self.assert_fails("MON-009, which is neither", test=self.TEST.replace("MON-001, MON-U01,", "MON-001, MON-U01, MON-009,"))
+        self.assert_fails("names MON-009, which is neither", test=self.TEST.replace("MON-001, MON-U01,", "MON-001, MON-U01, MON-009,"))
 
     def test_a_malformed_marker_or_one_not_above_a_function_fails(self):
         failures = self.run_check(test=self.TEST.replace("MON-002, scope=function", "MON-002"))
@@ -472,6 +473,11 @@ int main() {
         self.assertEqual(len(failures), 2, failures)
         self.assertIn("does not name this file", failures[0])
 
+    def test_a_whole_file_can_be_a_test_if_the_build_names_it(self):
+        whole = self.TEST.replace("// @relation(MON-002, scope=function)\n", "") + "// @relation(MON-002, scope=file)\n"
+        self.assertEqual(self.run_check(test=whole), [])
+        self.assertEqual(check_trace.check(self.root)[3]["MON-002"], ["numbers.cpp"])
+
     def test_the_table_shows_the_chain(self):
         self.write(check_trace.MODEL, "part def Meter { }\npart def Whole { part meter : Meter;\n satisfy 'MON-001' by meter; }")
         self.run_check()
@@ -480,6 +486,31 @@ int main() {
         self.assertEqual(row, "| MON-001 The scale | Promise | Meter | MON-U01 | numbers.cpp: the_scale() |")
 
 
+class NoHeap(unittest.TestCase):
+    LISTING = """
+archive.a[one.o]:
+                 U memcpy
+                 U _Znwm
+0000000000000000 T defined_here
+two.o:
+                 U __stack_chk_fail
+                 U memcpy
+"""
+
+    def test_the_undefined_symbols_are_read_once_each(self):
+        self.assertEqual(check_no_heap.undefined(self.LISTING), ["_Znwm", "__stack_chk_fail", "memcpy"])
+
+    def test_code_that_needs_only_plain_helpers_passes(self):
+        self.assertEqual(check_no_heap.banned(["memcpy", "__stack_chk_fail", "__aeabi_ldivmod", "freeze", "_Znothing"]), [])
+
+    def test_the_allocator_an_exception_and_type_information_are_refused(self):
+        for symbol in ("malloc", "free", "_Znwm", "_Znaj", "_ZdlPv", "_ZdaPvm", "__cxa_throw", "__cxa_allocate_exception",
+                       "__gxx_personality_v0", "_Unwind_Resume", "_ZTIi", "_ZTSN7monitor5meterE", "__dynamic_cast",
+                       "__Znwm", "_malloc"):
+            self.assertEqual(len(check_no_heap.banned([symbol])), 1, symbol)
+
+
 if __name__ == "__main__":
     unittest.main()
+
 

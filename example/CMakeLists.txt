@@ -49,3 +49,18 @@ find_package(Threads REQUIRED)
 add_executable(threads_stress tests/threads_stress.cpp)
 target_link_libraries(threads_stress PRIVATE monitor Threads::Threads)
 add_test(NAME threads_stress COMMAND threads_stress)
+
+# MON-010, from the compiler's own account: what the monitor's object needs from outside itself
+# has no allocator, exception or run-time type information in it. The second object allocates,
+# and its test must fail, so the first one's pass means something.
+function(monitor_image name)
+    add_library(${name} OBJECT tests/${name}.cpp)
+    target_link_libraries(${name} PRIVATE monitor)
+    add_test(NAME ${name}_needs_no_heap
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/../tools/check_no_heap.py
+            --nm ${CMAKE_NM} $<TARGET_OBJECTS:${name}>)
+endfunction()
+
+monitor_image(monitor_image)
+monitor_image(image_that_allocates)
+set_tests_properties(image_that_allocates_needs_no_heap PROPERTIES WILL_FAIL TRUE)

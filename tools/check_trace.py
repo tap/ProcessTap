@@ -9,6 +9,9 @@ A test says what it is for in a comment directly above its function:
     // @relation(MON-002, MON-012, scope=function)
     void bursts() {
 
+A test that is a whole file, compiled and checked but with no function to call, says so once,
+anywhere in the file: `// @relation(MON-010, scope=file)`.
+
 The names are requirements (the UIDs of `example/requirements/*.sdoc`) or units of a design
 (the anchors of `example/design/*.md`). The check fails when
 
@@ -18,7 +21,7 @@ The names are requirements (the UIDs of `example/requirements/*.sdoc`) or units 
 4. a unit has no test: the code is held to the design by tests, so an untested unit is a
    design the code may have left;
 5. a test cannot run: its file is not named in the build (`example/CMakeLists.txt`), or its
-   function is never called in its file.
+   function is never called in its file (a marker of scope=file needs the build alone).
 
 `--table` prints the whole chain for each requirement: the parts the architecture model gives
 it to, the units that answer it, and the tests. The other links of that chain are held by
@@ -91,8 +94,14 @@ def tests(root: pathlib.Path, failures: list) -> list:
                 continue
             marker = MARKER.match(line)
             names = [name.strip() for name in marker.group(1).split(",")] if marker else []
-            if not marker or names[-1:] != ["scope=function"] or len(names) < 2 or "" in names:
-                failures.append(f"{where}:{number + 1}: not '// @relation(ID, ..., scope=function)'")
+            scope = names[-1] if names else ""
+            if not marker or scope not in ("scope=function", "scope=file") or len(names) < 2 or "" in names:
+                failures.append(f"{where}:{number + 1}: not '// @relation(ID, ..., scope=function)' or scope=file")
+                continue
+            if not re.search(rf"\b{re.escape(path.stem)}\b", build):
+                failures.append(f"{where}: the build ({BUILD}) does not name this file, so its tests do not run")
+            if scope == "scope=file":
+                found.append((where, None, names[:-1]))
                 continue
             function = FUNCTION.match(lines[number + 1]) if number + 1 < len(lines) else None
             if not function:
@@ -102,8 +111,6 @@ def tests(root: pathlib.Path, failures: list) -> list:
             calls = sum(len(re.findall(rf"\b{name}\s*\(", other)) for other in lines) - 1
             if calls < 1:
                 failures.append(f"{where}:{number + 2}: {name}() is never called, so the test does not run")
-            if not re.search(rf"\b{re.escape(path.stem)}\b", build):
-                failures.append(f"{where}: the build ({BUILD}) does not name this file, so its tests do not run")
             found.append((where, name, names[:-1]))
     return found
 
@@ -116,8 +123,8 @@ def check(root: pathlib.Path):
     for where, function, names in found:
         for name in names:
             if name not in wanted and name not in designed:
-                failures.append(f"{where}: {function}() names {name}, which is neither a requirement nor a unit")
-            tested.setdefault(name, []).append(f"{pathlib.Path(where).name}: {function}()")
+                failures.append(f"{where}: its marker names {name}, which is neither a requirement nor a unit")
+            tested.setdefault(name, []).append(pathlib.Path(where).name + (f": {function}()" if function else ""))
     for uid, fields in wanted.items():
         if uid not in tested:
             failures.append(f"{uid} ({fields.get('KIND', '?')}: {fields.get('TITLE', '')}) has no test")
