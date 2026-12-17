@@ -358,6 +358,17 @@ TWICE = 2 * K
         long = self.GOOD.replace("TWICE = 2 * K", "TWICE = 2 * K\n" + "TWICE += 1\n" * check_design.CELL_LINES)
         self.assert_fails(long, "lines, over")
 
+    def test_a_unit_two_designs_declare_fails(self):
+        import contextlib, io, unittest.mock
+        self.write(check_design.MODEL, self.MODEL)
+        self.write("example/design/a.md", self.GOOD)
+        self.write("example/design/b.md", self.GOOD)
+        out = io.StringIO()
+        with unittest.mock.patch("sys.argv", ["check_design.py", "--root", str(self.root)]), \
+                contextlib.redirect_stdout(out):
+            self.assertEqual(check_design.main(), 1)
+        self.assertIn("unit MON-U01 is also a unit of a.md", out.getvalue())
+
     def test_write_makes_the_output_blocks_the_check_then_accepts(self):
         stale = self.GOOD.replace("K = 3\n```", "K = 4\n```").replace("TWICE = 2 * K", "print(2 * K)")
         self.assertEqual(self.run_check(stale, write=True), [])
