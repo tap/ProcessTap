@@ -212,13 +212,13 @@ KIND: Limit
 STATUS: Proposed
 WHEN: A 1 kHz sine has its peaks more than 40 dB below full scale.
 THEN: >>>
-From 40 to 60 dB below, its steady reading is its level within 1 dB. Further down this
-document states nothing but that the reading does not rise as the level falls.
+From 40 to 60 dB below, its steady reading is its level within 0.1 dB, and from 60 to 80 dB
+below within 1 dB. Further down the reading does not rise as the level falls.
 <<<
 RATIONALE: >>>
 A 16-bit sample has few steps left at these levels, and the arithmetic after it adds its own
-rounding. The figures are this project's own and are provisional: the detailed design measures
-them, and this requirement then states what was measured.
+rounding. The figures are the detailed design's, measured at each whole dB: 0.05 dB at worst
+to 60 below and 0.85 dB to 80 below.
 <<<
 
 [REQUIREMENT]

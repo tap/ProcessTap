@@ -7,9 +7,9 @@ Every number below is printed by a cell of that model, and `tools/check_design.p
 cells again and fails when a number here is not what they print. The model works in the
 integers the code will, so the code is later held to it bit for bit.
 
-What the model found for the maintainer stands under *What is open*: one requirement could
-not be met as it was worded, which became the Limit MON-014, and one can now be given its
-measured figures.
+What the model found went to the maintainer and is recorded under *What is open*: one
+requirement could not be met as it was worded, which became the Limit MON-014, and one was
+waiting for its figures, which MON-013 now states.
 
 ## 1. Where it sits
 
@@ -186,11 +186,15 @@ def show(name, got, low, high):
 
 
 print("MON-001 and MON-013: a 1 kHz sine, its peaks L dB below full scale")
-for L, tolerance in ((0, 30), (10, 30), (20, 30), (30, 30), (40, 30), (50, 100), (60, 100)):
-    show(f"  L = {L}", readings(sine(1000, RATE, 32767 * 10 ** (-L / 20)))[-1], -100 * L - tolerance, -100 * L + tolerance)
-print("below MON-013's range, where only 'does not rise' is promised")
-for L in (70, 80, 84, 90):
-    print(f"  L = {L:<16}{readings(sine(1000, RATE, 32767 * 10 ** (-L / 20)))[-1]:>7}")
+low = {L: readings(sine(1000, RATE // 2, 32767 * 10 ** (-L / 20)))[-1] for L in range(0, 96)}
+for L in (0, 10, 20, 30, 40):
+    show(f"  L = {L}", low[L], -100 * L - 30, -100 * L + 30)
+print("the reading furthest from the level, at each whole dB of a range")
+for first, last, tolerance in ((0, 40, 30), (40, 60, 10), (60, 80, 100)):
+    L = max(range(first, last + 1), key=lambda L: abs(low[L] + 100 * L))
+    show(f"  L = {first} to {last}", low[L] + 100 * L, -tolerance, tolerance)
+print("readings that rise as the level falls, L = 0 to 95:", sum(low[L + 1] > low[L] for L in range(95)))
+print("the first L that reads the floor:", min(L for L in low if low[L] == FLOOR))
 ```
 
 ```output
@@ -200,13 +204,12 @@ MON-001 and MON-013: a 1 kHz sine, its peaks L dB below full scale
   L = 20                -2000  allowed  -2030 to  -1970  holds
   L = 30                -3000  allowed  -3030 to  -2970  holds
   L = 40                -4000  allowed  -4030 to  -3970  holds
-  L = 50                -4997  allowed  -5100 to  -4900  holds
-  L = 60                -6001  allowed  -6100 to  -5900  holds
-below MON-013's range, where only 'does not rise' is promised
-  L = 70                -7016
-  L = 80                -8059
-  L = 84                -8411
-  L = 90                -9000
+the reading furthest from the level, at each whole dB of a range
+  L = 0 to 40               1  allowed    -30 to     30  holds
+  L = 40 to 60             -5  allowed    -10 to     10  holds
+  L = 60 to 80             85  allowed   -100 to    100  holds
+readings that rise as the level falls, L = 0 to 95: 0
+the first L that reads the floor: 87
 ```
 
 ```python
@@ -330,14 +333,13 @@ MON-006: a 1 kHz sine with one polarity clipped to a quarter, and inverted
 - A full-wave detector reads both polarities alike, so MON-006 holds with nothing to spare
   or to tune: the 0 the cell prints is exact.
 - Below 60 dB under full scale a sine is a few steps high and reads as the steps it became.
-  The reading is within 0.03 dB to 60 dB down and 0.6 dB low at 80; at 90 it is the floor.
+  The reading is within 0.05 dB to 60 dB down and 0.85 dB to 80; from 87 it is the floor.
 
 ## 6. What is open
 
 1. **MON-004 at frequencies locked to the clock: decided.** The maintainer chose a Limit
    over a filter that raises the rate, and it is MON-014, whose figures are this page's.
-2. **MON-013's figures are measured.** It is provisional at "within 1 dB from 40 to 60 dB
-   below". The model gives within 0.1 dB to 60 below and within 1 dB to 80 below, and the
-   requirement can now say so.
+2. **MON-013's figures: decided.** The maintainer chose to state what the model measures,
+   and MON-013 now does.
 3. **MON-012's "15 to 19 dB"** is the table's tolerance. The model reads that burst 16.4 to
    16.5 dB low, if a tighter statement is wanted there.
