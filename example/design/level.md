@@ -14,9 +14,10 @@ waiting for its figures, which MON-013 now states.
 ## 1. Where it sits
 
 The architecture model (`example/model/monitor.sysml`) gives this design two parts of four:
-`HighPass` takes each block the queue hands over, and `Meter` turns its output into one
-`Reading` each period of 480 frames. Both run on the measuring thread and neither knows of the
-queue or the mailbox. How a block and a reading cross threads is the other design's.
+`HighPass` takes one sample at a time, and `Meter` turns its output into one level each period
+of 480 frames, which it counts. Both run on the measuring thread and neither knows of the queue
+or the mailbox. Unpacking a block into samples and building a `Reading` from the level are
+`LevelMonitor`'s, and how a block and a reading cross threads is the other design's.
 
 ## 2. The units
 
@@ -36,7 +37,7 @@ queue or the mailbox. How a block and a reading cross threads is the other desig
 ### The detector (MON-U02)
 - Part: `Meter`
 - Where: `example/include/monitor/meter.h`
-- Answers: MON-002, MON-003, MON-006, MON-012, MON-014
+- Answers: MON-002, MON-003, MON-005, MON-006, MON-012, MON-014
 - Interface: one high-pass value in per frame; its level is read at the end of a period.
 - Ranges: any input of U01. Its two levels are 64-bit and never negative.
 - What it keeps: two levels, a fast one and a slow one.
@@ -46,7 +47,7 @@ queue or the mailbox. How a block and a reading cross threads is the other desig
 ### The scale (MON-U03)
 - Part: `Meter`
 - Where: `example/include/monitor/meter.h`, `example/include/monitor/reading.h`
-- Answers: MON-001, MON-007, MON-013
+- Answers: MON-001, MON-007, MON-008, MON-013
 - Interface: once a period, the detector's level in and a reading out, in hundredths of a dB.
 - Ranges: a level of 0 and any reading below -9,000 give -9,000.
 - What it keeps: the count of frames in the period.

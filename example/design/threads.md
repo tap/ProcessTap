@@ -14,9 +14,9 @@ on the code, is there for that.
 
 ## 1. Where it sits
 
-The architecture model (`example/model/monitor.sysml`) has four messages between its three
-threads and two parts. `handOver` and `pop` meet in `BlockQueue`; `post` and `take` meet in
-`Mailbox`; `LevelMonitor` owns both and gives each thread its one call. The arithmetic between
+The architecture model (`example/model/monitor.sysml`) has five messages that cross between
+its three threads, through two parts. `handOver`, `pop` and `count` meet in `BlockQueue`;
+`post` and `take` meet in `Mailbox`; `LevelMonitor` owns both and gives each thread its one call. The arithmetic between
 the queue and the mailbox is the other design's (`level.md`), and runs on the measuring thread
 alone.
 
@@ -29,11 +29,12 @@ alone.
 - Answers: MON-009, MON-011
 - Interface: `push(block)` from the interrupt, which returns whether the block went in;
   `pop(block)` from the measuring thread, which returns whether there was one; `dropped()`.
-- Ranges: a ring of 8 blocks of 48 samples. One thread pushes and one pops.
+- Ranges: a ring whose size is a power of two; the monitor makes it 8 blocks of 48 samples.
+  One thread pushes and one pops.
 - What it keeps: the ring, `head` (written by the popper), `tail` and `dropped` (written by
   the pusher), each a 32-bit atomic that only counts up.
-- Its arithmetic: a push is one load, 48 copies and one store, or one load and one store when
-  it drops. No loop depends on the other thread.
+- Its arithmetic: a push is two loads, 48 copies and one store, or three loads and one store
+  when it drops. No loop depends on the other thread.
 
 <a id="MON-U05"></a>
 ### The mailbox (MON-U05)
@@ -52,14 +53,17 @@ alone.
 ### The three calls (MON-U06)
 - Part: `LevelMonitor`
 - Where: `example/include/monitor/monitor.h`
-- Answers: MON-008, MON-010
+- Answers: MON-008, MON-010, MON-011
 - Interface: `hand_over(block)` for the interrupt; `measure()` for the measuring thread, which
   pops every block that waits, measures it, and posts a reading at the end of each period;
   `take(reading)` for the reader; `reset()`, before the interrupt is enabled.
 - Ranges: `measure()` is to be called at least every 8 ms; later, blocks drop (MON-011).
 - What it keeps: the four parts, by value. Nothing else, and nothing whose size is not a
   constant.
-- Its arithmetic: none of its own. A reading takes the queue's `dropped()` as it is posted.
+- Its arithmetic: none of its own. It sets the ring at 8 blocks, unpacks each block into its
+  samples, which it measures as if adjacent, and builds each reading from the meter's level
+  and the queue's `dropped()` as it is posted: a count the interrupt writes and this thread
+  reads, one atomic word.
 
 ## 3. The design and why
 

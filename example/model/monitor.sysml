@@ -31,19 +31,37 @@ package Monitor {
     item def Block {
         doc /* 48 frames of one channel, each a 16-bit sample, as the interrupt hands them over. */
     }
-    item def Samples {
-        doc /* Samples of one channel in the measuring thread, in the arithmetic the filter and
-             * the meter share. */
+    item def Sample {
+        doc /* One 16-bit sample of a block, as the measuring thread unpacks it. */
+    }
+    item def Filtered {
+        doc /* The high-pass's output for one sample: 32 bits, the sample times 4096 with its
+             * mean removed. */
+    }
+    item def Level {
+        doc /* A level in hundredths of a dB, once a period. */
+    }
+    item def Count {
+        doc /* The blocks dropped since reset. */
     }
     item def Reading {
-        doc /* A level in hundredths of a dB, with the count of blocks dropped since reset. */
+        doc /* A level with the count of blocks dropped since reset. */
     }
 
     port def BlockPort {
         out item block : Block;
     }
     port def SamplePort {
-        out item samples : Samples;
+        out item sample : Sample;
+    }
+    port def FilteredPort {
+        out item filtered : Filtered;
+    }
+    port def LevelPort {
+        out item level : Level;
+    }
+    port def CountPort {
+        out item count : Count;
     }
     port def ReadingPort {
         out item reading : Reading;
@@ -54,12 +72,13 @@ package Monitor {
     }
 
     part def BlockQueue {
-        doc /* A ring of 8 blocks between one thread that pushes and one that pops. Neither
-             * waits: a push into a full ring drops the block and counts it. It knows nothing of
-             * audio. */
+        doc /* A ring between one thread that pushes and one that pops; its size is the
+             * monitor's to choose. Neither waits: a push into a full ring drops the value and
+             * counts it, and any thread may read the count. It knows nothing of audio. */
         @Owns { paths = "example/include/monitor/block_queue.h"; }
         port pushed : ~BlockPort;
         port popped : BlockPort;
+        port dropped : CountPort;
     }
 
     part def HighPass {
@@ -67,15 +86,16 @@ package Monitor {
              * constant offset is not measured. */
         @Owns { paths = "example/include/monitor/high_pass.h"; }
         port input : ~SamplePort;
-        port output : SamplePort;
+        port output : FilteredPort;
     }
 
     part def Meter {
         doc /* The quasi-peak detector with the standard's attack and return, and the scale that
-             * turns its level into a reading at the end of a period. It defines Reading. */
+             * gives its level at the end of a period, which it counts. Its files define Reading;
+             * it does not build one. */
         @Owns { paths = ("example/include/monitor/meter.h", "example/include/monitor/reading.h"); }
-        port input : ~SamplePort;
-        port output : ReadingPort;
+        port input : ~FilteredPort;
+        port output : LevelPort;
     }
 
     part def Mailbox {
@@ -87,8 +107,11 @@ package Monitor {
     }
 
     part def LevelMonitor {
-        doc /* The monitor as its user holds it: the four parts joined, and the three calls, one
-             * for each thread. It is the only part that knows of the others. */
+        doc /* The monitor as its user holds it: the four parts joined, the three calls, one for
+             * each thread, and reset(), before the interrupt is enabled. It is the only part that
+             * knows of the others, and what is its own is on the measuring thread: it sets the
+             * ring at 8 blocks, unpacks each block into samples, and builds each Reading from the
+             * meter's level and the queue's count. */
         @Owns { paths = "example/include/monitor/monitor.h"; }
 
         part queue : BlockQueue;
@@ -100,28 +123,37 @@ package Monitor {
             doc /* Hands a block to the queue, 1,000 times a second. */
         }
         part measuring : Thread {
-            doc /* Pops blocks, filters and measures them, and posts a reading each period. */
+            doc /* Pops blocks, runs each sample through the filter and the meter, and posts a
+                 * reading each period. */
         }
         part reader : Thread {
             doc /* Takes the newest reading at its own pace. */
         }
 
-        connect queue.popped to highPass.input;
         connect highPass.output to meter.input;
-        connect meter.output to mailbox.posted;
 
+        /* A message runs the way its payload moves, from the part that had it to the thread
+         * that calls for it, or back. */
         message handOver of Block from interrupt to queue;
-        message pop of Block from measuring to queue;
+        message pop of Block from queue to measuring;
+        message sample of Sample from measuring to highPass;
+        message level of Level from meter to measuring;
+        message count of Count from queue to measuring {
+            doc /* Written by the interrupt's push and read here: the one word outside the ring
+                 * and the mailbox that crosses threads. */
+        }
         message post of Reading from measuring to mailbox;
-        message take of Reading from reader to mailbox;
+        message take of Reading from mailbox to reader;
 
         satisfy 'MON-001' by meter;
         satisfy 'MON-002' by meter;
         satisfy 'MON-003' by meter;
         satisfy 'MON-004' by highPass;
         satisfy 'MON-005' by highPass;
+        satisfy 'MON-005' by meter;
         satisfy 'MON-006' by meter;
         satisfy 'MON-007' by meter;
+        satisfy 'MON-008' by meter;
         satisfy 'MON-008' by mailbox;
         satisfy 'MON-009' by queue;
         satisfy 'MON-011' by queue;
@@ -139,4 +171,5 @@ package Monitor {
     part monitor : LevelMonitor;
     satisfy 'MON-008' by monitor;
     satisfy 'MON-010' by monitor;
+    satisfy 'MON-011' by monitor;
 }
