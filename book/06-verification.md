@@ -107,7 +107,7 @@ been shown to work.
 The allocator scan has a companion: a second file that does allocate, compiled and scanned in
 the same build, whose test is marked as expected to fail. If the scan ever stops seeing an
 allocator, that test passes and the build goes red. The designs keep their refused
-alternatives with `FAILS` printed. And each of the tools has tests that seed its defect, 77 in
+alternatives with `FAILS` printed. And each of the tools has tests that seed its defect, 97 in
 all (`python3 -m unittest discover -s tools/tests`).
 
 Every example of a check's output in this book was produced the same way: the defect was put

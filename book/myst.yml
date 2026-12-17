@@ -14,3 +14,4 @@ project:
     - file: 05-detailed-design.md
     - file: 06-verification.md
     - file: 07-reviews-decisions-and-change.md
+    - file: 08-plans-and-baselines.md
