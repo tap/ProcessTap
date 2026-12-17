@@ -4,6 +4,7 @@
     python3 -m unittest discover -s tools/tests
 """
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,12 +12,14 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import check_banners  # noqa: E402
+import check_baseline  # noqa: E402
 import check_book  # noqa: E402
 import check_budgets  # noqa: E402
 import check_decisions  # noqa: E402
 import check_design  # noqa: E402
 import check_model  # noqa: E402
 import check_no_heap  # noqa: E402
+import check_plan  # noqa: E402
 import check_trace  # noqa: E402
 
 
@@ -665,6 +668,153 @@ two.o:
                        "__gxx_personality_v0", "_Unwind_Resume", "_ZTIi", "_ZTSN7monitor5meterE", "__dynamic_cast",
                        "__Znwm", "_malloc"):
             self.assertEqual(len(check_no_heap.banned([symbol])), 1, symbol)
+
+
+class Plan(Tree):
+    PLAN = """# The plan
+
+## 1. Objectives
+
+## 2. Who does what
+
+## 3. The order of work, and the measures
+
+| Measure | Passes when |
+|---|---|
+| `tools/check_a.py` | it prints no failure |
+
+## 4. Resources
+
+## 5. Storage and control
+
+## 6. Work packages
+
+| Work product | Budget | Estimate | Actual | Pull requests |
+|---|---|---|---|---|
+| `book/01-a.md` | 5 | | 12 | 1 |
+| `tools` | | 20 | | |
+
+## 7. Monitoring
+"""
+
+    def tree(self, plan=None, workflow="run: python3 tools/check_a.py\n"):
+        self.write("example/plan.md", plan or self.PLAN)
+        self.write(".github/workflows/gates.yml", workflow)
+        self.write("budgets.toml", '[[budget]]\nglob = "book/[0-9]*.md"\nwords = 5\n')
+        self.write("tools/check_a.py", "")
+        self.write("book/01-a.md", "one")
+        return check_plan.check(self.root)
+
+    def test_a_plan_that_is_what_the_repository_does_passes(self):
+        self.assertEqual(self.tree(), ([], 2))
+
+    def test_a_missing_section_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("## 4. Resources\n\n", ""))
+        self.assertEqual(len(failures), 1)
+        self.assertIn("its sections are", failures[0])
+
+    def test_a_planned_measure_the_workflow_does_not_run_fails(self):
+        failures, _ = self.tree(workflow="run: true\n")
+        self.assertEqual(failures, ["it names tools/check_a.py as a measure, and .github/workflows/gates.yml "
+                                    "does not run it"])
+
+    def test_a_measure_the_workflow_runs_and_the_plan_leaves_out_fails(self):
+        failures, _ = self.tree(workflow="run: python3 tools/check_a.py && python3 tools/check_b.py\n")
+        self.assertEqual(failures, [".github/workflows/gates.yml runs tools/check_b.py, which the plan does not name"])
+
+    def test_a_measure_that_does_not_exist_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("check_a.py` |", "check_a.py`, `tools/check_c.py` |"))
+        self.assertEqual(failures, ["it names tools/check_c.py, which does not exist"])
+
+    def test_a_work_package_of_a_path_that_is_not_there_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("| `tools` |", "| `tooling` |"))
+        self.assertEqual(failures, ["a work package names tooling, which is not in the repository"])
+
+    def test_a_budget_that_is_not_the_budget_tables_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("| 5 | | 12 |", "| 6 | | 12 |"))
+        self.assertEqual(failures, ["`book/01-a.md`: its budget is 5 in budgets.toml, and the plan says 6"])
+
+    def test_a_work_package_with_no_number_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("| | 20 | | |", "| | | | |"))
+        self.assertEqual(failures, ["`tools`: neither an estimate nor an actual"])
+
+    def test_an_actual_without_its_pull_request_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("| 12 | 1 |", "| 12 | |"))
+        self.assertEqual(failures, ["`book/01-a.md`: an actual, and no pull request it was read from"])
+
+
+class Baseline(Tree):
+    def git(self, *arguments):
+        ran = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                              "-c", "commit.gpgsign=false", *arguments], capture_output=True, text=True, check=True)
+        return ran.stdout.strip()
+
+    def setUp(self):
+        super().setUp()
+        self.git("init", "-q")
+        for item in check_baseline.ITEMS:
+            self.write(item if "." in item.rsplit("/", 1)[-1] else item + "/a.txt", item)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "one")
+        self.commit = self.git("rev-parse", "HEAD")
+
+    def record(self, commit=None, result="passed", drop=None, extra=""):
+        commit = commit or self.commit
+        lines = [f"- Commit: `{commit}`", "- Date: 2026-12-17", "- Purpose: a test", "- Decisions: D-001",
+                 "- Accepts: MON-001 00000000", "", "## Items", ""]
+        lines += [f"| `{item}` | `{check_baseline.hash_at(self.root, self.commit, item)}` |"
+                  for item in check_baseline.ITEMS if item != drop]
+        return "\n".join(lines + [extra, "", "## Results", "", f"| MON-001 | Requirement | t | {result} |", ""])
+
+    def test_a_record_of_its_commit_passes(self):
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record()), [])
+
+    def test_a_record_edited_to_another_hash_fails(self):
+        mine = check_baseline.hash_at(self.root, self.commit, "tools")
+        text = self.record().replace(mine, "0" * 40)
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text),
+                         [f"0.1.md: tools is not 00000000 at commit {self.commit[:8]}"])
+
+    def test_a_record_without_a_configuration_item_fails(self):
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(drop="tools")),
+                         ["0.1.md: the configuration item tools is not in it"])
+
+    def test_a_record_of_something_that_is_not_an_item_fails(self):
+        text = self.record(extra=f"| `notes` | `{'1' * 40}` |")
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text),
+                         ["0.1.md: notes is not a configuration item"])
+
+    def test_an_older_record_keeps_the_list_it_was_written_with(self):
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(drop="tools"), newest=False), [])
+
+    def test_a_result_that_did_not_pass_fails(self):
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(result="failed")),
+                         ["0.1.md: a result is 'failed', and a baseline is of what passed"])
+
+    def test_a_record_with_no_results_fails(self):
+        text = self.record().replace("| MON-001 | Requirement | t | passed |", "")
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text), ["0.1.md: it holds no results"])
+
+    def test_a_commit_that_is_not_in_the_history_fails(self):
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(commit="2" * 40)),
+                         ["0.1.md: commit 22222222 is not in this history"])
+
+    def test_a_missing_head_item_fails(self):
+        text = self.record().replace("- Purpose: a test\n", "")
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text), ["0.1.md: no '- Purpose:' item"])
+
+    def test_the_status_names_what_changed_since_the_newest_baseline(self):
+        records = {"0.1.md": self.record()}
+        self.assertEqual(check_baseline.status(self.root, records), "since 0.1.md, 0 commits: no item changed")
+        self.write("tools/a.txt", "changed")
+        self.git("commit", "-q", "-am", "two")
+        self.assertEqual(check_baseline.status(self.root, records), "since 0.1.md, 1 commits: tools changed")
+        self.assertEqual(check_baseline.status(self.root, {}), "no baseline yet")
+
+    def test_writing_refuses_a_tree_with_uncommitted_changes(self):
+        self.write("tools/a.txt", "changed")
+        self.assertEqual(check_baseline.write(self.root, "0.1", self.root / "none.xml", "a test"),
+                         ["the tree has uncommitted changes, so no commit is what would be recorded"])
 
 
 if __name__ == "__main__":

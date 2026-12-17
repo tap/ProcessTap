@@ -121,6 +121,8 @@ maintainer merges. The job's steps are the gates.
 | Design | Each design's units against the model's parts, and each number in the page against the cell that prints it | `tools/check_design.py` |
 | Trace | Each requirement and each unit against the tests that are built and called | `tools/check_trace.py` |
 | Decisions | Each requirement marked Accepted against the decision that accepted its text | `tools/check_decisions.py` |
+| Plan | The plan's measures against the workflow's steps, and its work packages against the tree and the budgets | `tools/check_plan.py` |
+| Baselines | Each baseline against the commit it names | `tools/check_baseline.py` |
 | Code | The code's printed numbers against the design's, line for line, and the tests' verdicts | `cmake`, `ctest` |
 | Threads | The same tests, with real threads, under the thread sanitizer | `ctest`, a second build |
 | No heap | The compiled monitor against the list of symbols an allocator, an exception or run-time type information would need | `tools/check_no_heap.py`, from `ctest` |
@@ -168,7 +170,7 @@ Look at the count, and leave the tests themselves.
 A check that never fails is worth nothing, and catenae's model check reported 0 failures over
 a stale model. So each tool here has tests that seed the defect it exists to find and require
 the tool to fail: a file over budget, a part that owns a file that is not there, a design
-whose printed number is not its cell's, a requirement with no test. There are 77 of them
+whose printed number is not its cell's, a requirement with no test. There are 97 of them
 (`python3 -m unittest discover -s tools/tests`), and they are the first gate to run.
 
 ## What no gate holds

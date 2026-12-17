@@ -51,6 +51,12 @@ words = 800
 why = "a review is the one page the maintainer decides from"
 
 [[budget]]
+glob = "example/plan.md"
+words = 900
+why = "the plan is one page, read whole at each baseline"
+
+
+[[budget]]
 glob = "CLAUDE.md"
 words = 600
 why = "an agent reads it at every start, and the maintainer keeps it"
