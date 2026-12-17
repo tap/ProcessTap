@@ -12,3 +12,4 @@ project:
     - file: 03-requirements.md
     - file: 04-architecture.md
     - file: 05-detailed-design.md
+    - file: 06-verification.md
