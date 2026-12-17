@@ -487,6 +487,23 @@ int main() {
         row = check_trace.table(self.root, wanted, designed, tested).split("\n")[2]
         self.assertEqual(row, "| MON-001 The scale | Promise | Meter | MON-U01 | numbers.cpp: the_scale() |")
 
+    def test_a_run_gives_each_row_its_result(self):
+        def junit(*cases):
+            return "<testsuite>" + "".join(
+                f'<testcase name="{name}" status="run">{"" if passed else "<failure/>"}</testcase>'
+                for name, passed in cases) + "</testsuite>"
+
+        self.run_check()
+        _, wanted, designed, tested = check_trace.check(self.root)
+        good = check_trace.results(junit(("numbers", True), ("numbers_are_the_designs", True), ("other", False)))
+        self.assertEqual(check_trace.result_of(tested["MON-001"], good), "passed")
+        self.assertTrue(check_trace.table(self.root, wanted, designed, tested, good).split("\n")[2].endswith("| passed |"))
+        bad = check_trace.results(junit(("numbers", True), ("numbers_are_the_designs", False)))
+        self.assertEqual(check_trace.result_of(tested["MON-001"], bad), "FAILED")
+        self.assertEqual(check_trace.result_of(tested["MON-001"], check_trace.results(junit(("other", True)))), "not run")
+        skipped = check_trace.results('<testsuite><testcase name="numbers" status="notrun"/></testsuite>')
+        self.assertEqual(check_trace.result_of(tested["MON-001"], skipped), "FAILED")
+
 
 class NoHeap(unittest.TestCase):
     LISTING = """
