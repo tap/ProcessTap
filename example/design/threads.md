@@ -43,8 +43,8 @@ alone.
 - Interface: `post(value)` from one thread; `take(value)` from one other, which returns
   whether a value was posted since it last took one.
 - Ranges: a value that can be copied byte by byte. One thread posts and one takes.
-- What it keeps: three slots and one atomic word, `middle`, that names a slot and says
-  whether it is fresh.
+- What it keeps: three slots; one atomic word, `middle`, that names a slot and says whether
+  it is fresh; and for each side the name of its own slot, which only that side touches.
 - Its arithmetic: a post is a copy and one atomic exchange; a take is one load, and when the
   middle is fresh one exchange and a copy.
 
@@ -238,6 +238,12 @@ count of dropped blocks crosses as one atomic the interrupt writes and `measure(
 
 ## 4. What the model measures
 
+The code is held to this cell: `example/tests/threads_numbers.cpp` prints the same lines from
+the C++, and the build fails when one is not a line here. It did so once: the first draft of
+this page gave the mailbox 28 bytes and the code has 36, since each side keeps the name of its
+own slot. The searches above are of the model alone; beside real threads the code is run by
+`example/tests/threads_stress.cpp`, under the thread sanitizer.
+
 What MON-011 states in time, and what MON-010 costs in memory. The interrupt comes each
 millisecond; the measuring thread, which otherwise runs after each interrupt, misses some of
 its turns.
@@ -261,7 +267,7 @@ for gap_ms in (1, 8, 9, 12, 20):
     print(f"  {gap_ms:>2} ms: {dropped_over(gap_ms)}")
 
 ring = 8 * 48 * 2 + 3 * 4
-box = 3 * 8 + 4  # a reading is a 16-bit level and a 32-bit count, 8 bytes aligned
+box = 3 * 8 + 4 + 2 * 4  # a reading is 8 bytes aligned; the middle word; each side's own slot
 filter_and_meter = 8 + (2 * 8 + 8)
 print(f"bytes: queue {ring}, mailbox {box}, filter and meter {filter_and_meter}, in all {ring + box + filter_and_meter}")
 ```
@@ -273,7 +279,7 @@ blocks dropped when two runs of the measuring thread are this far apart
    9 ms: 1
   12 ms: 4
   20 ms: 12
-bytes: queue 780, mailbox 28, filter and meter 32, in all 840
+bytes: queue 780, mailbox 36, filter and meter 32, in all 848
 ```
 
 ## 5. Its limits
@@ -297,5 +303,5 @@ bytes: queue 780, mailbox 28, filter and meter 32, in all 840
 
 Nothing needs a decision. Two things the reader of MON-011 may want to know: it says blocks
 drop when the thread "does not run for more than 8 ms", and the model agrees to the
-millisecond (two runs 8 ms apart, none; 9 ms apart, one); and the monitor's memory, 840 bytes, is small
+millisecond (two runs 8 ms apart, none; 9 ms apart, one); and the monitor's memory, 848 bytes, is small
 enough that the ring could be made longer if 8 ms proves short on a real target.

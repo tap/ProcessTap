@@ -20,6 +20,12 @@ target_include_directories(monitor INTERFACE include)
 target_compile_options(monitor INTERFACE
     -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
 
+set(MONITOR_SANITIZE "" CACHE STRING "A sanitizer to build under: thread, address or undefined")
+if(MONITOR_SANITIZE)
+    target_compile_options(monitor INTERFACE -fsanitize=${MONITOR_SANITIZE} -fno-sanitize-recover=all -g)
+    target_link_options(monitor INTERFACE -fsanitize=${MONITOR_SANITIZE})
+endif()
+
 enable_testing()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
@@ -35,3 +41,11 @@ function(monitor_numbers name design)
 endfunction()
 
 monitor_numbers(level_numbers level.md)
+monitor_numbers(threads_numbers threads.md)
+
+# The code beside real threads. -DMONITOR_SANITIZE=thread builds everything under the thread
+# sanitizer, which is how CI runs this a second time.
+find_package(Threads REQUIRED)
+add_executable(threads_stress tests/threads_stress.cpp)
+target_link_libraries(threads_stress PRIVATE monitor Threads::Threads)
+add_test(NAME threads_stress COMMAND threads_stress)

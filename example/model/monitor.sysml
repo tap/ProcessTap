@@ -57,7 +57,6 @@ package Monitor {
         doc /* A ring of 8 blocks between one thread that pushes and one that pops. Neither
              * waits: a push into a full ring drops the block and counts it. It knows nothing of
              * audio. */
-        @Planned;
         @Owns { paths = "example/include/monitor/block_queue.h"; }
         port pushed : ~BlockPort;
         port popped : BlockPort;
@@ -82,7 +81,6 @@ package Monitor {
     part def Mailbox {
         doc /* One value from one thread to one other, the newest winning and neither waiting.
              * It knows nothing of what the value is. */
-        @Planned;
         @Owns { paths = "example/include/monitor/mailbox.h"; }
         port posted : ~ReadingPort;
         port taken : ReadingPort;
@@ -91,7 +89,6 @@ package Monitor {
     part def LevelMonitor {
         doc /* The monitor as its user holds it: the four parts joined, and the three calls, one
              * for each thread. It is the only part that knows of the others. */
-        @Planned;
         @Owns { paths = "example/include/monitor/monitor.h"; }
 
         part queue : BlockQueue;
