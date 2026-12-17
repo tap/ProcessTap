@@ -3,6 +3,7 @@
 """A detailed design: its shape, its units against the model, and its numbers against its cells.
 
     tools/check_design.py [--root DIR] [--write] [FILE ...]
+    tools/check_design.py --printed-by PROGRAM FILE
 
 A design is a Markdown file under `example/design/`. Its numbers come from a model written in
 it: each fenced `python` block is a cell, the cells of a file run in order in one namespace, and
@@ -21,6 +22,10 @@ what a cell prints stands in the `output` block that follows it. The check fails
    cells and writes the blocks, which is how a design's numbers are made in the first place;
 6. the cells of one design are more than CELL_LINES lines: a listing is reviewed too.
 7. two designs declare the same unit.
+
+`--printed-by` holds the code to a design. PROGRAM is a test built from the code that prints
+what the design's cells print; it is run, and the check fails when it fails, prints nothing, or
+prints a line that is not a line of an output block of FILE. The cells themselves are not run.
 
 The cells are plain Python and the tool runs them itself, so there is no notebook format and
 no kernel, and a cell may import only what the reader's Python has. A cell must print the same
@@ -227,13 +232,39 @@ def first_difference(committed: str, printed: str) -> str:
     return ""
 
 
+def printed_by(program: str, path: pathlib.Path) -> list:
+    import subprocess
+
+    found, _ = blocks(path.read_text(encoding="utf-8"))
+    design = {line for language, _, _, body in found if language == "output" for line in body.split("\n")}
+    ran = subprocess.run([program], capture_output=True, text=True, check=False)
+    lines = ran.stdout.rstrip("\n").split("\n") if ran.stdout.strip() else []
+    failures = [f"{program} printed a line that is not the design's: {line}" for line in lines if line not in design]
+    if ran.returncode != 0:
+        failures.append(f"{program} failed, with exit status {ran.returncode}")
+    if not lines:
+        failures.append(f"{program} printed nothing")
+    if not failures:
+        print(f"check_design: {len(lines)} lines printed by the code, each a line of {path.name}; "
+              f"{len(design - set(lines))} of the design's lines are the model's alone")
+    return failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--root", type=pathlib.Path, default=REPO)
     parser.add_argument("--write", action="store_true", help="run the cells and write their output blocks")
+    parser.add_argument("--printed-by", metavar="PROGRAM", help="hold a test's output to one design")
     parser.add_argument("files", nargs="*", type=pathlib.Path)
     arguments = parser.parse_args()
     root = arguments.root.resolve()
+    if arguments.printed_by:
+        if len(arguments.files) != 1:
+            parser.error("--printed-by takes one design")
+        failures = printed_by(arguments.printed_by, arguments.files[0])
+        for failure in failures:
+            print(f"{arguments.files[0]}: {failure}")
+        return 1 if failures else 0
     files = arguments.files or sorted(p for p in (root / DESIGNS).glob("*.md") if p.name != "README.md")
     if not files:
         print(f"check_design: no design under {DESIGNS}/")

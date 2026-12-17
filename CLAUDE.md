@@ -47,9 +47,11 @@ strictdoc export --formats html --output-dir /tmp/requirements example/requireme
 tools/fetch_opensysml.sh DIR                   # the pinned validator; prints PROCESSTAP_OPENSYSML=...
 python3 tools/check_model.py                   # the model is valid and agrees with the tree
 python3 tools/check_design.py                  # a design's units against the model, its numbers against its cells
+cmake -S example -B build && cmake --build build && ctest --test-dir build
+                                               # the example, its tests, and the code against the design
 ```
 
-CI runs all seven on every pull request (`.github/workflows/gates.yml`). A new Markdown file
+CI runs all eight on every pull request (`.github/workflows/gates.yml`). A new Markdown file
 needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`.
 
 ## Git

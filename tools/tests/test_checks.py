@@ -369,6 +369,24 @@ TWICE = 2 * K
             self.assertEqual(check_design.main(), 1)
         self.assertIn("unit MON-U01 is also a unit of a.md", out.getvalue())
 
+    def program(self, script):
+        path = self.root / "program"
+        path.write_text("#!/bin/sh\n" + script + "\n", encoding="utf-8")
+        path.chmod(0o755)
+        return str(path)
+
+    def test_code_that_prints_the_designs_lines_passes(self):
+        design = self.root / self.write("example/design/d.md", self.GOOD)
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(check_design.printed_by(self.program("echo 'K = 3'"), design), [])
+
+    def test_code_that_prints_another_number_fails_or_nothing_fails(self):
+        design = self.root / self.write("example/design/d.md", self.GOOD)
+        self.assertIn("not the design's: K = 4", check_design.printed_by(self.program("echo 'K = 4'"), design)[0])
+        self.assertIn("printed nothing", check_design.printed_by(self.program("true"), design)[0])
+        self.assertIn("exit status 1", check_design.printed_by(self.program("echo 'K = 3'; exit 1"), design)[0])
+
     def test_write_makes_the_output_blocks_the_check_then_accepts(self):
         stale = self.GOOD.replace("K = 3\n```", "K = 4\n```").replace("TWICE = 2 * K", "print(2 * K)")
         self.assertEqual(self.run_check(stale, write=True), [])
