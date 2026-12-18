@@ -55,6 +55,7 @@ SECTIONS = [
     "What is open",
 ]
 CELL_LINES = 200
+CELLS = {}  # what main() prints: each design's lines of cells
 UNIT_ID = r"[A-Z]+-U\d+"
 REQUIREMENT_ID = r"[A-Z]+-\d+"
 
@@ -188,6 +189,7 @@ def check(path: pathlib.Path, root: pathlib.Path, write: bool):
     for unit in sorted(set(units) - tagged):
         failures.append(f"unit {unit} has no cell")
     count = sum(len(body.split("\n")) for _, _, _, body in cells)
+    CELLS[path.name] = count
     if count > CELL_LINES:
         failures.append(f"its cells are {count} lines, over the {CELL_LINES} one sitting reads")
 
@@ -288,6 +290,8 @@ def main() -> int:
         total += len(failures)
         for failure in failures:
             print(f"{path.relative_to(root) if path.is_relative_to(root) else path}: {failure}")
+        if path.name in CELLS:
+            print(f"check_design: {path.name}: its cells are {CELLS[path.name]} of {CELL_LINES} lines")
     print(f"check_design: {len(files)} designs, {total} failures")
     return 1 if total else 0
 

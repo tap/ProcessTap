@@ -41,21 +41,12 @@ as the whole.
 **Requirements that quoted numbers no test held.** A reviewer changed one fixed-point value in
 a filter from rounding to truncating. All 178 of that filter's tests passed. The change moved
 two numbers that a requirement quoted; one went from -81.3 dB to -83.2 dB while the test
-asserted only that it stayed at or below -76.0. A sweep of the whole library followed. Catenae
-has 143 requirements of the kind it calls a Limit, which states where a promise stops. The
-sweep sorted them by whether a test holds the figures they quote:
-
-| Verdict | Count | Meaning |
-|---|---|---|
-| Pinned | 43 | Every quoted figure is asserted to its printed precision |
-| No number | 49 | A qualitative limit, with no figure to hold |
-| Partly | 16 | Some quoted figures are pinned and others are only bounded |
-| Bound only | 31 | A bound with slack beyond the quoted figure |
-| Not asserted | 4 | A quoted figure that no test asserts at all |
-
-The last three rows are 51 requirements that quote a number their test does not hold. About a
-third of the 31 are deliberate, where the requirement states the bound and the measured value
-separately. The rest could go wrong while CI stayed green.
+asserted only that it stayed at or below -76.0. A sweep of the whole library followed. A Limit is
+catenae's kind of requirement that states where a promise stops, and the pull request that
+acted on the sweep records its result: it "read all 143 Limits and found 51 whose quoted
+figures their tests held only under a looser bound, or not at all"
+(`gh api repos/tap/catenae/pulls/117 --jq .body`). For each of the 51, a figure the
+requirement quoted could move while CI stayed green.
 
 **A record longer than the product.** The pilot's own process record, its plans, findings,
 audits and responses, was 66,409 words.

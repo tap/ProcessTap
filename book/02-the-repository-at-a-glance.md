@@ -48,7 +48,9 @@ has four parts and a fifth that joins them.
   **mailbox** carries the newest reading to whichever thread displays it.
 - The **monitor** holds the four and offers three calls, one for each thread.
 
-It is deliberately small. The six headers are 354 lines and the five test sources 515
+% holds 354: wc -l example/include/monitor/*.h :: (\d+) total
+% holds 729: wc -l example/tests/*.cpp :: (\d+) total
+It is deliberately small. The six headers are 354 lines and the six test sources 729
 (`wc -l example/include/monitor/*.h example/tests/*.cpp`). It is still large enough to need
 everything the method has. Its requirements quote numbers. Its parts have interfaces. One of
 its designs is about arithmetic, where the risk is a wrong number, and the other is about
@@ -59,15 +61,21 @@ threads, where the risk is a rare interleaving that no test happens to reach.
 Look at the right-hand column. It is the whole of what the method asks the person who decides
 to read about this example.
 
+% holds 1,495: python3 tools/check_budgets.py :: monitor\.sdoc: (\d+) of
+% holds 805: python3 tools/check_budgets.py :: monitor\.sysml: (\d+) of
+% holds 1,375: python3 tools/check_budgets.py :: level\.md: (\d+) of
+% holds 1,346: python3 tools/check_budgets.py :: threads\.md: (\d+) of
+
 | Work product | Its question for you | Budget in words | Words now |
 |---|---|---|---|
-| Requirements, `monitor.sdoc` | Is this what the software must do? | 1,500 | 1,497 |
-| Architecture model, `monitor.sysml` | Are these the right parts, and may they depend on each other so? | 900 | 614 |
-| Design of the arithmetic, `level.md` | Is this the right way to compute it, and are its limits acceptable? | 2,000 | 1,196 |
-| Design of the threads, `threads.md` | The same, for what passes between threads | 2,000 | 1,295 |
+| Requirements, `monitor.sdoc` | Is this what the software must do? | 1,500 | 1,495 |
+| Architecture model, `monitor.sysml` | Are these the right parts, and may they depend on each other so? | 900 | 805 |
+| Design of the arithmetic, `level.md` | Is this the right way to compute it, and are its limits acceptable? | 2,000 | 1,375 |
+| Design of the threads, `threads.md` | The same, for what passes between threads | 2,000 | 1,346 |
 
+% holds 5,021: python3 tools/check_budgets.py :: example/(?:requirements/monitor\.sdoc|model/monitor\.sysml|design/\w+\.md): (\d+) of
 `python3 tools/check_budgets.py` prints the third and fourth columns and fails when a file
-passes its budget or has none. The four files come to 4,602 words, less than two chapters of this book, for a
+passes its budget or has none. The four files come to 5,021 words, about two chapters of this book, for a
 component with fourteen requirements, five parts and six units of design. You read each when it
 is written, so the reading is spread over four sittings, and each sitting ends in a decision.
 
@@ -75,7 +83,8 @@ The code and the tests are not in the table. You may read them, and 354 lines is
 the method does not rest on your doing so. It rests on the checks in the next section, which
 hold the code to the pages you did read.
 
-The requirements stand at 1,497 words of 1,500. The next requirement will not fit. That is the
+% holds 1,495: python3 tools/check_budgets.py :: monitor\.sdoc: (\d+) of
+The requirements stand at 1,495 words of 1,500. The next requirement will not fit. That is the
 budget working: before a fifteenth is added, either one is cut or you decide, knowingly, that
 this component deserves a longer sitting.
 
@@ -93,7 +102,7 @@ These are three of its fourteen rows:
 |---|---|---|---|---|
 | MON-002 Bursts | Promise | Meter | MON-U02 | `level_numbers.cpp`: `bursts()` |
 | MON-009 The interrupt | Promise | BlockQueue | MON-U04 | `monitor_calls.cpp`: `a_refused_push_does_not_wait()`; `threads_stress.cpp`: `the_queue()` |
-| MON-011 Blocks lost | Limit | BlockQueue | MON-U04 | `threads_numbers.cpp`: `dropped_over()`, and four more |
+| MON-011 Blocks lost | Limit | BlockQueue, LevelMonitor | MON-U04, MON-U06 | `threads_numbers.cpp`: `dropped_over()`, and four more |
 
 A *Promise* says what the software does. A *Limit* says where a promise stops: MON-011 states
 how many blocks are lost when the measuring thread is held up. Chapter 3 explains why a limit
@@ -127,12 +136,14 @@ maintainer merges. The job's steps are the gates.
 | Threads | The same tests, with real threads, under the thread sanitizer | `ctest`, a second build |
 | No heap | The compiled monitor against the list of symbols an allocator, an exception or run-time type information would need | `tools/check_no_heap.py`, from `ctest` |
 | Book | Each chapter against the table of contents and the files it links to | `tools/check_book.py` |
+| Figures | Each figure this book marks against what its command prints today | `tools/check_figures.py` |
 
 The job takes about a minute. The run on the commit that added the allocator scan started at
 14:27:53 and ended at 14:28:55
 (`gh api repos/tap/processtap/actions/runs/50074222654/jobs`).
 
-The tools are small enough to read. The eight checks are 1,282 lines of Python between them
+% holds 1,954: wc -l tools/check_*.py :: (\d+) total
+The tools are small enough to read. The eleven checks are 1,954 lines of Python between them
 (`wc -l tools/check_*.py`), each one file with no dependency, so you can copy one into your
 own repository as it stands.
 
@@ -146,8 +157,8 @@ tidying, changes the constant to 226 in `example/include/monitor/meter.h`. Build
 tests:
 
 ```text
-1/2 Test #1: level_numbers ....................   Passed
-2/2 Test #2: level_numbers_are_the_designs ....***Failed
+1/8 Test #1: level_numbers ........................   Passed
+2/8 Test #2: level_numbers_are_the_designs ........***Failed
 level.md: level_numbers printed a line that is not the design's:
   5000 Hz, 1.5 ms        -940  allowed  -1000 to   -800  holds
 ```
@@ -155,7 +166,7 @@ level.md: level_numbers printed a line that is not the design's:
 The first test passed. Every burst is still inside the tolerance the requirement allows, so a
 test that asserts only the requirement's bounds lets the change through. That is the failure
 chapter 1 reported from catenae, where a changed rounding passed 178 tests. The second test
-compares what the code prints with what the design's page prints, and eleven lines differ; the
+compares what the code prints with what the design's page prints, and eighteen lines differ; the
 one shown reads -940 where the design says -941.
 
 The gate has not decided anything. It may be that 226 is better. What it has done is refuse to
@@ -167,10 +178,11 @@ and you read the new numbers.
 
 Look at the count, and leave the tests themselves.
 
+% holds 131: python3 -m unittest discover -s tools/tests :: Ran (\d+) tests
 A check that never fails is worth nothing, and catenae's model check reported 0 failures over
 a stale model. So each tool here has tests that seed the defect it exists to find and require
 the tool to fail: a file over budget, a part that owns a file that is not there, a design
-whose printed number is not its cell's, a requirement with no test. There are 121 of them
+whose printed number is not its cell's, a requirement with no test. There are 131 of them
 (`python3 -m unittest discover -s tools/tests`), and they are the first gate to run.
 
 ## What no gate holds
@@ -189,6 +201,9 @@ and where an assessor will ask a person and not a script.
   for anything with a number; for the rest, chapter 6 says what a review looks for.
 - **The linked image on a target.** The allocator scan reads the monitor compiled alone on the
   build machine. A project with a real target runs the same scan over its linked image.
+- **A figure with no mark.** This book's figures are held where a comment above the passage
+  names the command that prints them. A time, a figure from catenae and the output of a seeded
+  change have no such command and are checked by hand.
 - **Acceptance.** A gate holds that a requirement marked Accepted is the text a decision
   accepted. It cannot accept one; chapter 7 covers how a decision is made and recorded.
 

@@ -8,8 +8,9 @@ fitted to a library that existed, and it is the least comfortable chapter, becau
 was stopped. Look at the review's table of what each part gave, and at the list of where the
 cost came from. Leave the record behind them, 66,409 words, which is itself one of the findings.
 
-Everything here is from one commit of `tap/catenae`, `058bd02` on its `architecture` branch,
-and chiefly from two pages in it:
+Nearly everything here is from one commit of `tap/catenae`, `058bd02` on its `architecture`
+branch. What followed the freeze, the sweep of every Limit and the pull requests that acted
+on it, is on catenae's main branch. The commit's two chief pages:
 
 ```sh
 git show 058bd02:docs/audits/2026-12-16-architecture-pilot.md            # the review
@@ -62,7 +63,9 @@ Three rows deserve a sentence each.
 The model was stale on the very component it showcased, six days after it was written, and
 its check reported 0 failures. It covered 48 of 184 files, and the diagrams did not say so.
 Chapter 1 told this. The cause was not the notation. No check compared a part with its code,
-and a setting, `WHOLE = False`, turned every unowned file into a report nobody read.
+and a setting, `WHOLE = False`, made every unowned file a report and not a failure, by plan
+until a later step. Of the drift the review wrote "the record knew": it was written down and
+left in.
 
 The converted design grew from 23,582 words to 41,764 in the conversion. Its 17 units were 7 %
 of it and came last; about 22 % was record or plan, and about 40 % was Python, all of it shown.
@@ -75,10 +78,11 @@ tests caught anyway. The review recommended dropping it.
 ## Where the cost came from
 
 Look at this list as the chapter's main finding. The review's sentence was that most of the
-upkeep came from the pilot's own choices, not from having a model.
+upkeep came from the pilot's own choices, not from having a model. It named the first four
+below and did not rank them; the fifth is its finding on size.
 
-- **A long-lived branch.** Every merge from the main branch had to be reconciled with the
-  model and the notebooks. One rename on the main branch cost about 240 lines resolved by
+- **A long-lived branch.** The review found that "merges are cheap except for renames and
+  the pin": the last merge before it took three hunks. But one rename on the main branch cost about 240 lines resolved by
   hand, and a 929-line port of the prototype.
 - **A pinned count.** A unit test asserted the number of things the model check reported,
   "291 reported". It failed at two merges running, for no defect.
@@ -141,15 +145,18 @@ Look at this order as advice from one case, and weigh it as that.
 4. **Write one design from the code, units first, for the component people argue about.**
    Do not convert an old design. Conversion carried the old page's history and plans into the
    new one and added the code to them.
-5. **Do it on the main branch, in small pull requests.** The branch was most of the upkeep.
+5. **Do it on the main branch, in small pull requests.** This is this book's advice and not
+   the review's, whose seventh choice kept the branch and landed it in one pull request. On
+   the main branch a rename is one change, with nothing to carry it across.
 6. **Leave operations and parameters to the headers.**
 
 ## What this chapter cannot show
 
-- **A retrofit that worked.** The review ended with ten choices, and the maintainer chose to
-  reshape the pilot along the lines above. The same day they withdrew seven of the ten and
-  froze the branch. None of the seven had been started. So the order above has never been
-  run. Catenae was, in the maintainer's words, "simultaneously useful and distracting", and
+- **A retrofit that worked.** The review ended with ten choices. The maintainer chose to
+  reshape the pilot on its branch and land it in one pull request, and on the main branch to
+  pin the filter's figures and sweep every Limit. The same day they withdrew the first seven
+  and froze the branch. None of the seven had been started. So of the order above only the
+  sweep has been run. Catenae was, in the maintainer's words, "simultaneously useful and distracting", and
   the method went to a new small example instead.
 - **The method at size.** The example here is a few hundred lines. Catenae is the only
   evidence in this book about a large codebase, and it is evidence of a first attempt.

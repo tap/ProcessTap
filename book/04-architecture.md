@@ -26,7 +26,8 @@ It states no number that a requirement states and nothing about how a part works
 belongs to the requirements and the second to the detailed design, and a fact written in two
 places is a fact that will come to differ.
 
-The model is a text file, `example/model/monitor.sysml`, 142 lines, in the textual notation of
+% holds 175: wc -l example/model/monitor.sysml :: ^\s*(\d+) 
+The model is a text file, `example/model/monitor.sysml`, 175 lines, in the textual notation of
 SysML v2. SysML is the systems modelling language many automotive projects already use, and
 its second version has a standard textual form. Text in git gives the model what the code
 already has: a diff you can read in a pull request, a history, and a check in CI. A pinned
@@ -137,7 +138,8 @@ check_model: 0 failures
 
 The sixth part is `Thread`, which owns no file.
 
-What you reviewed, then, was 142 lines with no code behind them, and the questions were the
+% holds 175: wc -l example/model/monitor.sysml :: ^\s*(\d+) 
+What you reviewed, then, was 175 lines with no code behind them, and the questions were the
 ones that matter at that moment. Should the meter define the reading, or the mailbox? Should
 the queue know what a block is? Each has an answer in the model, and changing one cost a line.
 
@@ -146,7 +148,8 @@ the queue know what a block is? Each has an answer in the model, and changing on
 Leave these to CI. Each is shown with the defect it refuses, because that is what tells you
 what a green result means.
 
-**Every file has one owner.** Add a header that no part owns:
+**Every file has one owner.** Add a header that no part owns, and `git add` it, since the
+check reads the files git tracks:
 
 ```text
 check_model: example/include/monitor/peak_hold.h: no part owns it
@@ -215,7 +218,8 @@ thing that went wrong in catenae.
 
 ## Size
 
-The model is held to 900 words and stands at 614
+% holds 805: python3 tools/check_budgets.py :: monitor\.sysml: (\d+) of
+The model is held to 900 words and stands at 805
 (`python3 tools/check_budgets.py`). The budget is for a file: a larger product has a model
 file for each component and one above them that joins the components, each read whole in a
 sitting. A model that needs more words than that is describing how its parts work.

@@ -71,6 +71,8 @@ jobs:
         run: |
           PROCESSTAP_STRICTDOC="$RUNNER_TEMP/strictdoc/bin/strictdoc" \
           PROCESSTAP_OPENSYSML="$RUNNER_TEMP/opensysml/sysml" python3 tools/tests/quick_start.py
+      - name: Each figure the book marks is the figure its command prints
+        run: python3 tools/check_figures.py
       - name: The book builds, whole, with every link resolved
         run: |
           (cd book && npm ci)

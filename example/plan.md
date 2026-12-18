@@ -32,7 +32,7 @@ pull request and on the main branch; there is no smaller selection, and none for
 
 | Measure | Entered | Passed when |
 |---|---|---|
-| `tools/check_budgets.py`, `tools/check_banners.py`, `tools/check_book.py` | every pull request | exit status 0 |
+| `tools/check_budgets.py`, `tools/check_banners.py`, `tools/check_book.py`, `tools/check_figures.py` | every pull request | exit status 0 |
 | `tools/check_model.py`, `tools/check_design.py` | every pull request | exit status 0 |
 | `tools/check_trace.py`, `tools/check_decisions.py`, `tools/check_plan.py` | every pull request | exit status 0 |
 | The example's tests (`ctest`), plain and under the thread sanitizer | every pull request | every test passes; each row of the trace reads `passed` |
