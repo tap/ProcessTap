@@ -197,17 +197,21 @@ Automotive SPICE 4.0's Software Requirements Analysis, SWE.1, has six base pract
 | BP2 Structure software requirements | A file for each component, its preamble, and `KIND` |
 | BP3 Analyze software requirements | The rationales; the references from one requirement to another; the design's model, which showed what was feasible and changed MON-013 and added MON-014 |
 | BP4 Analyze the impact on the operating environment | The requirements on the surroundings: MON-009, MON-010 and MON-011, on the interrupt, the memory and a held thread |
-| BP5 Ensure consistency and establish bidirectional traceability | Nothing in the example: see below |
+| BP5 Ensure consistency and establish bidirectional traceability | `example/needs.md`: four stakeholder needs, each answered by requirements; `tools/check_trace.py` holds the links both ways |
 | BP6 Communicate agreed software requirements | The pull request that carried them, and the pages StrictDoc renders |
 
 Four remarks keep this honest.
 
 BP5 is about the link upward, between software requirements and the system's requirements and
-architecture. The example has no system above it. The standard allows stakeholder requirements
-as the basis in software-only development, and the example's stakeholder is the maintainer. A
-project with a system level adds a relation from each requirement to its parent, which the
-grammar already allows, and a check that every requirement has one. The links downward, to
-parts, units and tests, belong to the practices of the next chapters.
+architecture. The example has no system above it. For software-only development the standard
+says that traceability "can be ensured between stakeholder requirements and software
+requirements" (BP5, note 12), and the example's stakeholder is the maintainer. So
+`example/needs.md` states four needs without numbers, each with the requirements that answer
+it, and the check fails on a need with no requirement and on a requirement with no need. The
+first version of this chapter said there was nothing to trace to; a review found the note. A
+project with a system level instead adds a relation from each requirement to its parent,
+which the grammar already allows. The links downward, to parts, units and tests, belong to
+the practices of the next chapters.
 
 BP2 also asks that requirements are prioritized, for instance by release. The example has one
 release and does not.

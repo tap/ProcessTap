@@ -93,3 +93,8 @@ why = "two requirements"
 glob = "starter/**/*.sysml"
 words = 300
 why = "two parts"
+
+[[budget]]
+glob = "example/needs.md"
+words = 400
+why = "what the stakeholder needs, without numbers; the requirements have those"

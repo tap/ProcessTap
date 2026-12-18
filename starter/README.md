@@ -2,7 +2,7 @@
 
 # A starter
 
-The smallest repository the method's checks pass on: two requirements, a model of two parts,
+The smallest repository the method's checks pass on: one stakeholder need, two requirements, a model of two parts,
 one design with one unit, a header, a test, and one decision. Appendix C of the book starts
 from it. Copy it and `tools/` into an empty repository, change the block marked "Yours to
 change" at the head of each tool, and replace the gauge with your first component.

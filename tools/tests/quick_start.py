@@ -27,10 +27,10 @@ CHANGES = {
                        "TOP": '"Gauge"', "PACKAGE": '"GaugeRequirements"'},
     "check_design.py": {"DESIGNS": '"design"', "MODEL": '"model/gauge.sysml"'},
     "check_trace.py": {"REQUIREMENTS": '"requirements"', "DESIGNS": '"design"', "MODEL": '"model/gauge.sysml"',
-                       "TESTS": '"tests"', "BUILD": '"CMakeLists.txt"'},
+                       "TESTS": '"tests"', "BUILD": '"CMakeLists.txt"', "NEEDS": '"needs.md"'},
     "check_decisions.py": {"REQUIREMENTS": '"requirements"', "DECISIONS": '"decisions.md"'},
     "check_baseline.py": {"BASELINES": '"baselines"', "DECISIONS": '"decisions.md"',
-                          "ITEMS": '["requirements", "model", "design", "include", "tests", "CMakeLists.txt", '
+                          "ITEMS": '["requirements", "needs.md", "model", "design", "include", "tests", "CMakeLists.txt", '
                                    '"decisions.md", "tools", "budgets.toml", ".github/workflows"]'},
     "check_banners.py": {"HOLDERS": '("Timothy Place", "A Reader")'},
 }

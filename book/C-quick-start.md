@@ -9,7 +9,7 @@ and keep what you have. If the code exists already, read chapter 10 first: its o
 ## Before anything: what you copy, and what you change
 
 Copy `starter/` and `tools/` into an empty repository. The starter is the smallest tree the
-checks pass on: two requirements with their grammar, a model of two parts, one design with one
+checks pass on: a stakeholder need, two requirements with their grammar, a model of two parts, one design with one
 unit, a header, a test, a build file that holds the code to the design, one decision, a
 budget table and a workflow. Each step below replaces a piece of it with yours.
 
@@ -50,7 +50,8 @@ each pull request's description opens with what to read. Give it a budget. Give 
 Markdown file a row in `budgets.toml`. Protect the main branch so that only you merge. Green
 when `tools/check_budgets.py` and `tools/check_banners.py` pass. Chapters 2 and 9.
 
-**2. Requirements for one component.** Choose a component small enough to finish. Write its
+**2. Requirements for one component.** Choose a component small enough to finish. Write what
+its stakeholder needs of it, a few sentences without numbers, and then its
 requirements as WHEN and THEN with a rationale, each a Promise or a Limit, all Proposed. Do
 not accept them yet. Green when StrictDoc exports them, by the command in the starter's
 workflow. Chapter 3.

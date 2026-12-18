@@ -32,9 +32,20 @@ The check reads text and runs nothing. A call the compiler never reaches (`if (f
 counts as a call; what a test did is in its printed lines, which check_design.py --printed-by
 holds to the design.
 
+8. a stakeholder need (NEEDS, a page of `## STK-001 Title` sections, each with a line
+   `- Answered by: MON-001, ...`) is answered by no requirement or by one that does not exist,
+   or a requirement answers no need. With no system above the software this is the
+   traceability its requirements have upward; set NEEDS to "" where system requirements are
+   traced by other means.
+
 `--table` prints the whole chain for each requirement: the parts the architecture model gives
 it to, the units that answer it, and the tests. The other links of that chain are held by
 check_model.py (requirement to part) and check_design.py (part to unit); this one closes it.
+
+`--tables` prints that table and two more. One is each need with the requirements that answer
+it. The other is each part of the model with its units and the tests that name them: the
+verification of a component against the architecture, derived, since a unit belongs to one
+part and a test names its units.
 
 `--results` takes the report of a run (`ctest --output-junit FILE`) and adds a result to each
 row: a test file's result is that of every test of the run whose name starts with the file's,
@@ -49,12 +60,14 @@ import sys
 import xml.etree.ElementTree
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-# Yours to change: where the requirements, designs, model file, tests and build file are.
+# Yours to change: where the requirements, designs, model file, tests, build file and the
+# stakeholder needs are (NEEDS = "" where requirements trace up by other means).
 REQUIREMENTS = "example/requirements"
 DESIGNS = "example/design"
 MODEL = "example/model/monitor.sysml"
 TESTS = "example/tests"
 BUILD = "example/CMakeLists.txt"
+NEEDS = "example/needs.md"
 
 MARKER = re.compile(r"^\s*//\s*@relation\((.*)\)\s*$")
 FUNCTION = re.compile(r"^\s*[\w:<>,&*\s]+?\b(\w+)\s*\([^;]*$")
@@ -102,6 +115,22 @@ def parts(root: pathlib.Path) -> dict:
     found = {}
     for requirement, name in re.findall(r"satisfy '([^']+)' by (\w+)\s*;", text):
         found.setdefault(requirement, []).append(usage.get(name, name))
+    return found
+
+
+def needs(root: pathlib.Path) -> dict:
+    """Each stakeholder need as its title and the requirements its 'Answered by' line names."""
+    path = root / NEEDS
+    if not NEEDS or not path.exists():
+        return {}
+    found = {}
+    for chunk in re.split(r"^## ", path.read_text(encoding="utf-8"), flags=re.M)[1:]:
+        head, _, body = chunk.partition("\n")
+        match = re.match(r"([A-Z]+-\d+)\s+(.*)", head.strip())
+        if match:
+            answered = re.search(r"^- Answered by:(.*)$", body, re.M)
+            found[match.group(1)] = {"title": match.group(2),
+                                     "answers": re.findall(r"[A-Z]+-\d+", answered.group(1)) if answered else []}
     return found
 
 
@@ -160,6 +189,19 @@ def check(root: pathlib.Path):
     for unit, said in designed.items():
         if unit not in tested:
             failures.append(f"{unit} ({said['design']}) has no test")
+    if NEEDS:
+        needed = needs(root)
+        if not needed:
+            failures.append(f"{NEEDS} has no need: a requirement traces up to something")
+        for need, said in needed.items():
+            if not said["answers"]:
+                failures.append(f"{need} ({said['title']}) is answered by no requirement")
+            for uid in said["answers"]:
+                if uid not in wanted:
+                    failures.append(f"{need} is answered by {uid}, which is not a requirement")
+        for uid in wanted:
+            if needed and not any(uid in said["answers"] for said in needed.values()):
+                failures.append(f"{uid} answers no need of {NEEDS}")
     return failures, wanted, designed, tested
 
 
@@ -199,10 +241,26 @@ def table(root: pathlib.Path, wanted: dict, designed: dict, tested: dict, ran: d
     return "\n".join(rows)
 
 
+def more_tables(root: pathlib.Path, designed: dict, tested: dict, ran: dict | None = None) -> str:
+    """The needs with their requirements, and each part with its units and their tests."""
+    rows = ["", "| Need | Answered by |", "|---|---|"]
+    rows += [f"| {need} {said['title']} | {', '.join(said['answers'])} |" for need, said in needs(root).items()]
+    rows += ["", "| Part | Unit | Test |" + (" Result |" if ran is not None else ""),
+             "|---|---|---|" + ("---|" if ran is not None else "")]
+    for part in sorted({said["part"] for said in designed.values()}):
+        mine = [unit for unit, said in designed.items() if said["part"] == part]
+        named = sorted({test for unit in mine for test in tested.get(unit, [])})
+        rows.append(f"| {part} | {', '.join(mine)} | {'; '.join(named)} |"
+                    + (f" {result_of(named, ran)} |" if ran is not None else ""))
+    return "\n".join(rows)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--root", type=pathlib.Path, default=REPO)
     parser.add_argument("--table", action="store_true", help="print the chain for each requirement, in Markdown")
+    parser.add_argument("--tables", action="store_true",
+                        help="print that table, the needs with their requirements, and each part with its tests")
     parser.add_argument("--results", type=pathlib.Path, metavar="JUNIT",
                         help="a run's report (ctest --output-junit): each row gains its result")
     arguments = parser.parse_args()
@@ -214,8 +272,10 @@ def main() -> int:
             verdict = result_of(tested.get(name, []), ran) if name in tested else "passed"
             if verdict != "passed":
                 failures.append(f"{name}: a test of it {'failed' if verdict == 'FAILED' else 'was not in the run'}")
-    if arguments.table:
+    if arguments.table or arguments.tables:
         print(table(root, wanted, designed, tested, ran))
+    if arguments.tables:
+        print(more_tables(root, designed, tested, ran))
     for failure in failures:
         print(f"check_trace: {failure}")
     count = len({test for names in tested.values() for test in names})
