@@ -1,5 +1,5 @@
 <!-- Copyright 2026 Timothy Place -->
-<!-- Drawn by tools/check_drawings.py from the work product it shows. Do not edit: run it with --write. -->
+<!-- Drawn by tools/check_drawings.py from the work product it shows. Do not edit: draw it again with that tool. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
 <defs><marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#666666"/></marker></defs>
 <title>MON-011 from its need to its tests</title>

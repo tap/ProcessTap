@@ -51,6 +51,13 @@ requirement quoted could move while CI stayed green.
 **A record longer than the product.** The pilot's own process record, its plans, findings,
 audits and responses, was 66,409 words.
 
+:::{figure} figures/words.svg
+:alt: Four bars of words: the pilot's record, the converted design, the design written from the code, and this book's example.
+
+Three lengths from catenae, and under them what the maintainer of this book's example reads
+for the whole of it. The last bar is counted from the example each time the figure is drawn.
+:::
+
 None of this was carelessness. Each document was correct when it was written, and each was
 written quickly, because writing had become cheap. Reading had not. The maintainer could not
 read 41,764 words closely enough to see that the design's units were thin, could not compare a

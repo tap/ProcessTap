@@ -72,6 +72,14 @@ of it and came last; about 22 % was record or plan, and about 40 % was Python, a
 The design written from the code was 8,955 words with its units first, and the reviewers could
 use it. Same tool, same week. The difference was the shape.
 
+:::{figure} figures/shares.svg
+:alt: Three bars, each a whole with a part marked: the converted design's words, the files the model could have owned, and the lines the branch added.
+
+Three wholes from the review, and the part of each that the text here names. The figures are
+copied into `book/sources/catenae.toml` from the review at `058bd02`; nothing in this
+repository can hold them to catenae.
+:::
+
 The interfaces prototype caught, of five realistic defects, four that the compiler or the
 tests caught anyway. The review recommended dropping it.
 
