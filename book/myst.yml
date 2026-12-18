@@ -16,3 +16,4 @@ project:
     - file: 07-reviews-decisions-and-change.md
     - file: 08-plans-and-baselines.md
     - file: 09-working-with-agents.md
+    - file: 10-retrofitting.md
