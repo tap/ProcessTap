@@ -76,7 +76,7 @@ to read about this example.
 :::{figure} figures/budgets.svg
 :alt: Four bars, each a work product's words against its budget.
 
-The same four, drawn. Every figure in this book is drawn by `tools/check_drawings.py` from the work product it shows, and CI fails when one is not what would be drawn today.
+The same four, drawn. Every figure in this book is drawn by `tools/check_drawings.py`, and CI fails when one is not what would be drawn today. Eleven are drawn from the work product they show; the two about catenae in chapters 1 and 10 take its figures from `book/sources/catenae.toml`, which a person copied.
 :::
 
 % holds 5,021: python3 tools/check_budgets.py :: example/(?:requirements/monitor\.sdoc|model/monitor\.sysml|design/\w+\.md): (\d+) of
@@ -161,8 +161,8 @@ The job takes about a minute. The run on the commit that added the allocator sca
 14:27:53 and ended at 14:28:55
 (`gh api repos/tap/processtap/actions/runs/50074222654/jobs`).
 
-% holds 2,480: wc -l tools/check_*.py :: (\d+) total
-The tools are small enough to read. The twelve checks are 2,480 lines of Python between them
+% holds 2,605: wc -l tools/check_*.py :: (\d+) total
+The tools are small enough to read. The twelve checks are 2,605 lines of Python between them
 (`wc -l tools/check_*.py`), each one file with no dependency, so you can copy one into your
 own repository as it stands.
 
@@ -197,11 +197,11 @@ and you read the new numbers.
 
 Look at the count, and leave the tests themselves.
 
-% holds 139: python3 -m unittest discover -s tools/tests :: Ran (\d+) tests
+% holds 142: python3 -m unittest discover -s tools/tests :: Ran (\d+) tests
 A check that never fails is worth nothing, and catenae's model check reported 0 failures over
 a stale model. So each tool here has tests that seed the defect it exists to find and require
 the tool to fail: a file over budget, a part that owns a file that is not there, a design
-whose printed number is not its cell's, a requirement with no test. There are 139 of them
+whose printed number is not its cell's, a requirement with no test. There are 142 of them
 (`python3 -m unittest discover -s tools/tests`), and they are the first gate to run.
 
 ## What no gate holds

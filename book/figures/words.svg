@@ -1,0 +1,19 @@
+<!-- Copyright 2026 Timothy Place -->
+<!-- Drawn by tools/check_drawings.py from the work product it shows. Do not edit: draw it again with that tool. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 686 198" width="686" height="198" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#666666"/></marker></defs>
+<title>What catenae&#x27;s pilot wrote, and what is read here</title>
+<rect width="686" height="198" rx="6" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-size="11" text-anchor="start" fill="#191919" font-weight="600">The pilot&#x27;s record: plans, findings, audits, responses</text>
+<rect x="16.0" y="33.0" width="560.0" height="14.0" rx="4" fill="#f47230" stroke="#f47230" stroke-width="1.0"/>
+<text x="584.0" y="44.0" font-size="10" text-anchor="start" fill="#191919">66,409 words</text>
+<text x="16.0" y="70.0" font-size="11" text-anchor="start" fill="#191919" font-weight="600">The design of one filter, converted</text>
+<rect x="16.0" y="77.0" width="352.2" height="14.0" rx="4" fill="#f47230" stroke="#f47230" stroke-width="1.0"/>
+<text x="376.2" y="88.0" font-size="10" text-anchor="start" fill="#191919">41,764 words</text>
+<text x="16.0" y="114.0" font-size="11" text-anchor="start" fill="#191919" font-weight="600">The design written from the code</text>
+<rect x="16.0" y="121.0" width="75.5" height="14.0" rx="4" fill="#f47230" stroke="#f47230" stroke-width="1.0"/>
+<text x="99.5" y="132.0" font-size="10" text-anchor="start" fill="#191919">8,955 words</text>
+<text x="16.0" y="158.0" font-size="11" text-anchor="start" fill="#191919" font-weight="600">This book&#x27;s example: the 4 pages its maintainer reads</text>
+<rect x="16.0" y="165.0" width="42.3" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="66.3" y="176.0" font-size="10" text-anchor="start" fill="#191919">5,021 words</text>
+</svg>

@@ -113,6 +113,13 @@ reproducing it with programs of your own. It is also where the writer adds the s
 objection it can think of to each claim. A verifier handed a claim and nothing else tends to
 return it confirmed.
 
+:::{figure} figures/review.svg
+:alt: The work goes to four reviewers with one question each, their claims to verifiers, what survives to one page, and the page to the maintainer.
+
+The example's first review, drawn from the briefs in `tools/review_briefs.md` and the page in
+`example/reviews/`. Between the reviewers and you stand the verifiers and a budget of words.
+:::
+
 ## What you do
 
 Look at your own part last, because it is small on purpose.

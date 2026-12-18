@@ -713,6 +713,27 @@ class Drawings(unittest.TestCase):
         self.assertIn("threads.svg is not what its source draws today", ran.stdout)
         self.assertNotIn("parts.svg", ran.stdout)
 
+    def test_every_drawing_is_well_formed(self):
+        import xml.dom.minidom
+        drawn = sorted((self.root / "book/figures").glob("*.svg"))
+        self.assertEqual(len(drawn), 13)
+        for path in drawn:
+            xml.dom.minidom.parseString(path.read_text())
+
+    def test_a_copied_figure_its_page_does_not_write_fails(self):
+        source = self.root / "book/sources/catenae.toml"
+        source.write_text(source.read_text().replace('"66,409"', '"66,410"'))
+        ran = self.run_it()
+        self.assertEqual(ran.returncode, 1)
+        self.assertIn("says 66,410, and book/01-the-scarce-resource.md does not write it", ran.stdout)
+
+    def test_a_question_added_to_the_briefs_fails_the_review_drawing(self):
+        briefs = self.root / "tools/review_briefs.md"
+        text = briefs.read_text()
+        self.assertIn("\n4. ", text)
+        briefs.write_text(text.replace("\n4. ", "\n4. Does anything else hold? ", 1))
+        self.assertIn("review.svg is not what its source draws today", self.run_it().stdout)
+
     def test_a_drawing_edited_by_hand_fails(self):
         path = self.root / "book/figures/parts.svg"
         path.write_text(path.read_text().replace("Mailbox", "Postbox"))

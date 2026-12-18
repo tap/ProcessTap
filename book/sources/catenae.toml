@@ -1,0 +1,33 @@
+# Copyright 2026 Timothy Place
+#
+# Figures from tap/catenae that the book draws. Each is in the review of the architecture pilot:
+#
+#   git show 058bd02:docs/audits/2026-12-16-architecture-pilot.md
+#
+# tools/check_drawings.py draws from this file, and holds that each `text` here is written, as
+# it is here, in the `page` that shows the drawing. Nothing in this repository holds a figure
+# here to catenae: that repository is not this one, and the command above is the check.
+
+[words]
+page = "book/01-the-scarce-resource.md"
+rows = [
+    { label = "The pilot's record: plans, findings, audits, responses", text = "66,409" },
+    { label = "The design of one filter, converted", text = "41,764" },
+    { label = "The design written from the code", text = "8,955" },
+]
+
+[shares]
+page = "book/10-retrofitting.md"
+bars = [
+    { label = "The converted design", whole = "41,764", of = "words", parts = [
+        { label = "its units", text = "7 %" },
+        { label = "record or plan", text = "22 %" },
+        { label = "Python", text = "40 %" },
+    ] },
+    { label = "Files the model could have owned", whole = "184", of = "files", parts = [
+        { label = "owned by no part", text = "136" },
+    ] },
+    { label = "Lines the branch added", whole = "61,079", of = "lines", parts = [
+        { label = "generated", text = "60 %" },
+    ] },
+]

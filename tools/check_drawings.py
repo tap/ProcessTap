@@ -18,11 +18,19 @@ checks already hold, and written as SVG text under FIGURES:
   coverage    which test source names which requirement        the trace
   decisions   what each decision changed and accepted          the decisions
   packages    the plan's work packages, in minutes             the plan
+  review      a review, from its questions to its page         the briefs, a review's page
+  words       what catenae's pilot wrote, and what is read here   OUTSIDE, check_budgets.py
+  shares      what three of catenae's totals were made of      OUTSIDE
 
 With `--write` it draws them. Without, it writes nothing and fails when a committed
-figure is not what would be drawn today, a file under FIGURES is none of these, or no page
-under PAGES shows one: the requirement gained a test, the model a part, and the picture did
+figure is not what would be drawn today, a drawing is not well-formed XML, a file under
+FIGURES is none of these, or no page under PAGES shows one: the requirement gained a test, the model a part, and the picture did
 not follow.
+
+The last two show another repository's figures, which no check here can measure. They are
+drawn from one small file, OUTSIDE, whose head names the command that prints them, and this
+tool fails when a figure in that file is not written, as the file writes it, in the page that
+shows the drawing: the file, the drawing and the prose say one thing.
 
 It imports check_trace.py and runs check_budgets.py, so it needs them beside it. The layout is
 plain arithmetic: boxes in columns, with no library. A figure shows what its source says and
@@ -35,6 +43,8 @@ import pathlib
 import re
 import subprocess
 import sys
+import tomllib
+import xml.dom.minidom
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -46,6 +56,9 @@ PAGES = "book/*.md"
 MODEL = "example/model/monitor.sysml"
 DECISIONS = "example/decisions.md"
 PLAN = "example/plan.md"
+BRIEFS = "tools/review_briefs.md"
+REVIEW = "example/reviews/2026-12-17.md"  # the review the briefs were cut from
+OUTSIDE = "book/sources/catenae.toml"  # figures from another repository: see the file's head
 CHAIN_OF = "MON-011"
 READ = [  # the pages the maintainer reads, as check_budgets.py names them
     ("Requirements", "example/requirements/monitor.sdoc"),
@@ -61,7 +74,7 @@ PRODUCTS = {  # a path's name at a tool's head, and the work product it is
 BANNER = "Copyright 2026 Timothy Place"
 
 INK, SOFT, RULE, SURFACE, WASH = "#191919", "#666666", "#b5b5b5", "#ffffff", "#f1f1f1"
-BLUE, ORANGE = "#257de0", "#f47230"  # the first two categorical slots: a Promise, a Limit
+BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"  # the first categorical slots; a Promise, a Limit
 
 
 def wide(text: str, size: float = 11) -> float:
@@ -126,7 +139,7 @@ class Drawing:
         w, h = self.size
         return "\n".join([
             f"<!-- {BANNER} -->",
-            "<!-- Drawn by tools/check_drawings.py from the work product it shows. Do not edit: run it with --write. -->",
+            "<!-- Drawn by tools/check_drawings.py from the work product it shows. Do not edit: draw it again with that tool. -->",
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
             'font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">',
             f'<defs><marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" '
@@ -304,10 +317,15 @@ def gates(root: pathlib.Path) -> str:
 
 # ---- the budgets ----
 
-def budgets(root: pathlib.Path) -> str:
+def counted(root: pathlib.Path) -> dict:
+    """Each file's words and budget, as check_budgets.py prints them."""
     ran = subprocess.run([sys.executable, str(root / "tools" / "check_budgets.py"), "--root", str(root)],
                          capture_output=True, text=True, check=False).stdout
-    found = dict((path, (int(now), int(limit))) for path, now, limit in re.findall(r"^(\S+): (\d+) of (\d+) words", ran, re.M))
+    return dict((path, (int(now), int(limit))) for path, now, limit in re.findall(r"^(\S+): (\d+) of (\d+) words", ran, re.M))
+
+
+def budgets(root: pathlib.Path) -> str:
+    found = counted(root)
     rows = [(label, path, *found[path]) for label, path in READ if path in found]
     most = max((limit for *_, limit in rows), default=1)
     left, span, row = 190, 420, 40
@@ -490,8 +508,110 @@ def packages(root: pathlib.Path) -> str:
     return d.done()
 
 
+# ---- a review, and another repository's figures ----
+
+def review(root: pathlib.Path) -> str:
+    briefs = (root / BRIEFS).read_text(encoding="utf-8")
+    page = (root / REVIEW).read_text(encoding="utf-8")
+    questions = re.findall(r"^\d+\. (.+)$", briefs, re.M)
+    commit = (re.findall(r"`([0-9a-f]{7,40})`", page) or ["?"])[0]
+    told = re.search(r"(\d+) were confirmed,\s+(\d+) in part,\s+(none|\d+) refuted", page)
+    confirmed, part, refuted = (int(told.group(1)), int(told.group(2)), 0 if told.group(3) == "none" else int(told.group(3))) if told else (0, 0, 0)
+    found = sorted({int(n) for n in re.findall(r"^\| R(\d+) ", page, re.M)} | {int(n) for a, b in re.findall(r"R(\d+) to R(\d+)", page) for n in (a, b)})
+    now, limit = counted(root).get(REVIEW, (0, 0))
+    qw, x = 226, [16, 150, 404, 566, 732]
+    cards = [["Reviewer " + str(number + 1)] + wrap(question, qw - 16, 10) for number, question in enumerate(questions)]
+    heights = [10 + len(lines) * 14 for lines in cards]
+    tall = sum(heights) + 10 * (len(cards) - 1)
+    d = Drawing(x[4] + 132 + 16, 30 + tall + 44, "A review, from its questions to its page")
+    middle = 30 + tall / 2
+
+    def stage(at, w, lines, fill=SURFACE, stroke=RULE):
+        h = 10 + len(lines) * 14
+        d.card(at, middle - h / 2, w, lines, size=10, fill=fill, stroke=stroke)
+        return h
+
+    stage(x[0], 106, ["The work", "at " + commit])
+    y = 30
+    for lines, h in zip(cards, heights):
+        d.card(x[1], y, qw, lines, size=10)
+        d.curve(x[0] + 106, middle, x[1] - 2, y + h / 2)
+        d.curve(x[1] + qw, y + h / 2, x[2] - 2, middle)
+        y += h + 10
+    stage(x[2], 134, ["Verifiers", "told to refute", f"{confirmed + part + refuted} major claims"])
+    d.line(x[2] + 134, middle, x[3] - 2, middle, arrow=True)
+    stage(x[3], 138, ["The page", pathlib.PurePosixPath(REVIEW).name, f"{confirmed} confirmed", f"{part} in part", f"{refuted} refuted",
+                      f"findings R{found[0]} to R{found[-1]}" if found else "no finding", f"{now} of {limit} words"])
+    d.line(x[3] + 138, middle, x[4] - 2, middle, arrow=True)
+    stage(x[4], 132, ["The maintainer", "decides"], fill=INK, stroke=INK)
+    d.text(x[4] + 8, middle - 2, "The maintainer", 10, fill=SURFACE, bold=True)
+    d.text(x[4] + 8, middle + 12, "decides", 10, fill="#d0d0d0")
+    d.text(16, 30 + tall + 26, "One question to a reviewer. A verifier works in a clone of its own, and only what it reproduces reaches the page.", 10, fill=SOFT)
+    return d.done()
+
+
+def outside(root: pathlib.Path) -> dict:
+    return tomllib.loads((root / OUTSIDE).read_text(encoding="utf-8"))
+
+
+def number(text: str) -> float:
+    return float(re.sub(r"[^\d.]", "", text) or 0)
+
+
+def words(root: pathlib.Path) -> str:
+    rows = [(row["label"], number(row["text"]), row["text"] + " words", ORANGE) for row in outside(root)["words"]["rows"]]
+    found = counted(root)
+    here = sum(found[path][0] for _, path in READ if path in found)
+    rows.append((f"This book's example: the {len(READ)} pages its maintainer reads", here, f"{here:,} words", BLUE))
+    most = max(value for _, value, _, _ in rows) or 1
+    left, span, row = 16, 560, 44
+    d = Drawing(left + span + 110, 14 + row * len(rows) + 8, "What catenae's pilot wrote, and what is read here")
+    for index, (label, value, said, colour) in enumerate(rows):
+        y = 14 + row * index
+        d.text(left, y + 12, label, 11, bold=True)
+        d.box(left, y + 19, max(span * value / most, 2), 14, fill=colour, stroke=colour)
+        d.text(left + span * value / most + 8, y + 30, said, 10)
+    return d.done()
+
+
+def shares(root: pathlib.Path) -> str:
+    bars = outside(root)["shares"]["bars"]
+    left, span, row, colours = 16, 600, 76, [BLUE, ORANGE, AQUA]
+    d = Drawing(left + span + 16, 12 + row * len(bars), "What three of catenae's totals were made of")
+    for index, bar in enumerate(bars):
+        y, whole = 12 + row * index, number(bar["whole"])
+        d.text(left, y + 12, f"{bar['label']}: {bar['whole']} {bar['of']}", 11, bold=True)
+        d.box(left, y + 20, span, 18, fill=WASH, stroke=WASH)
+        x = left
+        for place, part in enumerate(bar["parts"]):
+            share = number(part["text"]) / 100 if "%" in part["text"] else number(part["text"]) / (whole or 1)
+            w = span * share
+            d.box(x, y + 20, max(w - 2, 1), 18, fill=colours[place % 3], stroke=colours[place % 3])
+            d.text(x, y + 52, part["text"], 10, bold=True)
+            d.text(x, y + 65, part["label"], 10, fill=SOFT)
+            x += w
+        if x < left + span - 60:
+            d.text(x + 4, y + 52, "the rest", 10, fill=SOFT)
+    return d.done()
+
+
+def unwritten(root: pathlib.Path) -> list:
+    """Each figure of OUTSIDE that its page does not write as the file writes it."""
+    failures = []
+    for name, table in outside(root).items():
+        page = root / table.get("page", "")
+        text = page.read_text(encoding="utf-8") if page.is_file() else ""
+        said = [row["text"] for row in table.get("rows", [])]
+        for bar in table.get("bars", []):
+            said += [bar["whole"]] + [part["text"] for part in bar["parts"]]
+        failures += [f"{OUTSIDE}: [{name}] says {one}, and {table.get('page', 'no page')} does not write it"
+                     for one in said if not re.search(rf"(?<![\d,.]){re.escape(one)}(?![\d,]|\.\d)", text)]
+    return failures
+
+
 DRAWN = {"chain": chain, "gates": gates, "budgets": budgets, "needs": needs, "parts": parts,
-         "threads": threads, "units": units, "coverage": coverage, "decisions": decisions, "packages": packages}
+         "threads": threads, "units": units, "coverage": coverage, "decisions": decisions, "packages": packages,
+         "review": review, "words": words, "shares": shares}
 
 
 def main() -> int:
@@ -500,9 +620,14 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="draw the figures; without it they are only checked")
     arguments = parser.parse_args()
     root = arguments.root.resolve()
-    folder, failures = root / FIGURES, []
+    folder, failures = root / FIGURES, unwritten(root)
     for name, draw in DRAWN.items():
         path, drawn = folder / f"{name}.svg", draw(root)
+        try:  # a viewer shows nothing at all for SVG that is not well-formed XML
+            xml.dom.minidom.parseString(drawn)
+        except Exception as error:  # noqa: BLE001: whatever the parser raises is the finding
+            failures.append(f"{FIGURES}/{name}.svg would not be well-formed XML: {error}")
+            continue
         if arguments.write:
             folder.mkdir(parents=True, exist_ok=True)
             path.write_text(drawn, encoding="utf-8")
