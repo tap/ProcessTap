@@ -126,18 +126,19 @@ Look at your own part last, because it is small on purpose.
 
 You read the brief once, and again when it changes. You answer questions, each with a
 recommendation in front of you. You read the page each pull request names, inside its budget.
-You read one page per review. You merge. The plan's log has 28 pull requests merged, and by
-the command in the plan the first 27 were open 940 minutes in all.
+You read one page per review. You merge. When the plan was written 28 pull requests had
+merged, and by the command in the plan the first 27 were open 940 minutes in all.
 
-Nine of the 28 descriptions have a section headed "What to read":
+Nine of those 28 descriptions have a section headed "What to read":
 
 ```sh
 gh api 'repos/tap/processtap/pulls?state=closed&per_page=100' \
-  --jq '[.[] | select(.merged_at) | select(.body | test("What to read"))] | length'
+  --jq '[.[] | select(.merged_at and .number <= 28) | select(.body | test("What to read"))] | length'
 ```
 
 The other nineteen made you find out for yourself. That heading costs the writer a minute.
-The brief demands it now, and should have from the first pull request.
+The brief demands it now, and every description since has had it. It should have from the
+first pull request.
 
 ## What no check holds
 

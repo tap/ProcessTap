@@ -24,7 +24,8 @@ Four things in that review taught the thesis.
 
 **A design nobody could review.** The detailed design of one filter ran to 41,764 words. A
 detailed design exists to describe *units*: the smallest pieces of the software that are
-designed and verified on their own, typically a function or a small class. This design had 17
+designed and verified on their own. A unit is whatever the code and its tests name as one
+thing, which need not be one function or one file (chapter 5). This design had 17
 of them. They were 7 % of the document and came last. Beside it stood a second design of 8,955
 words, written from the code with its units first, and the reviewers found that one usable. The
 review's verdict on the long one was that it was "overwhelming for reasons of shape, not
