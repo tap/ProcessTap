@@ -10,11 +10,11 @@ ProcessTap is a short book, a set of tools and one worked example. Together they
 write requirements, an architecture and a detailed design that people read and that an
 Automotive SPICE assessor accepts at capability level 2, kept as text in one repository.
 
-The example and the tools are written, and the book's first two chapters.
+The book's ten chapters and three appendices, the tools and the example are written.
 
 | Part | Where | What it holds |
 |---|---|---|
-| The book | `book/` | About ten chapters in MyST, held to their own budgets |
+| The book | `book/` | Ten chapters and three appendices in MyST, held to their own budgets |
 | The tools | `tools/` | The trace, the model check, the design notebooks, the budgets, the CI workflows, for any C or C++ repository |
 | The example | `example/` | A signal level monitor, built in the book's order |
 

@@ -19,7 +19,7 @@ product is sized and shaped for a human to review, and CI holds it against its n
 
 - **The maintainer decides.** Ask before any decision `docs/statement.md` does not already make.
   Bring a choice as a short question with a recommendation, never as a document to read.
-- **Short, by budget.** A chapter is at most 2,500 words. A page written for a decision is one
+- **Short, by budget.** A chapter is at most 2,500 words, an appendix 1,500. A page written for a decision is one
   page. If a work product grows past what one person reviews in one sitting, cut it; do not ask
   for more attention.
 - **A measured number is quoted with the command that reproduces it.** A number that cannot be
@@ -63,4 +63,6 @@ needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`.
 - The first commit went to `main`. Everything after goes on a `claude/` branch and reaches
   `main` by a pull request the maintainer merges.
 - A commit message is a one-line subject that says what changed, then a body in plain sentences.
+- A pull request's description opens with a section headed "What to read": the files that need
+  the maintainer, in order, each with its length in words.
 - Never open a pull request unless asked.
