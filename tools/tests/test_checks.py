@@ -25,6 +25,7 @@ import check_model  # noqa: E402
 import check_no_heap  # noqa: E402
 import check_plan  # noqa: E402
 import check_trace  # noqa: E402
+import check_drawings  # noqa: E402
 
 # The tests build trees of their own, so they pin the paths and names the tools read: a reader
 # who changes the block at a tool's head changes nothing here.
@@ -665,6 +666,73 @@ class Figures(Tree):
                              capture_output=True, text=True, check=False)
         self.assertEqual(ran.returncode, 1)
         self.assertIn("no figure is marked", ran.stdout)
+
+
+@unittest.skipUnless(all((TOOLS.parent / name).is_dir() for name in ("example", "book")),
+                     "the drawings are this book's, of its example: a copy of the tools alone has neither")
+class Drawings(unittest.TestCase):
+    """The book's drawings against the work products they are drawn from, in a copy of this tree."""
+
+    def setUp(self):
+        import shutil
+        self.holder = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.holder.name)
+        for name in ("example", "tools", "book"):
+            shutil.copytree(TOOLS.parent / name, self.root / name,
+                            ignore=shutil.ignore_patterns("node_modules", "_build", "__pycache__"))
+        shutil.copy(TOOLS.parent / "budgets.toml", self.root)
+        self.run_it("--write")
+
+    def tearDown(self):
+        self.holder.cleanup()
+
+    def run_it(self, *arguments):
+        return subprocess.run([sys.executable, str(TOOLS / "check_drawings.py"), "--root", str(self.root), *arguments],
+                              capture_output=True, text=True, check=False)
+
+    def test_what_was_just_drawn_passes(self):
+        self.assertEqual(self.run_it().returncode, 0)
+
+    def test_drawing_twice_gives_the_same_text(self):
+        first = (self.root / "book/figures/chain.svg").read_text()
+        self.run_it("--write")
+        self.assertEqual(first, (self.root / "book/figures/chain.svg").read_text())
+
+    def test_a_need_that_changed_fails_its_drawing(self):
+        page = self.root / "example/needs.md"
+        page.write_text(page.read_text().replace("- Answered by: MON-008", "- Answered by: MON-008, MON-009"))
+        ran = self.run_it()
+        self.assertEqual(ran.returncode, 1)
+        self.assertIn("needs.svg is not what its source draws today", ran.stdout)
+
+    def test_a_message_added_to_the_model_fails_its_drawing(self):
+        model = self.root / "example/model/monitor.sysml"
+        model.write_text(model.read_text().replace("message take of Reading from mailbox to reader;",
+                                                   "message take of Reading from mailbox to reader;\n        message peek of Count from queue to reader;"))
+        ran = self.run_it()
+        self.assertIn("threads.svg is not what its source draws today", ran.stdout)
+        self.assertNotIn("parts.svg", ran.stdout)
+
+    def test_a_drawing_edited_by_hand_fails(self):
+        path = self.root / "book/figures/parts.svg"
+        path.write_text(path.read_text().replace("Mailbox", "Postbox"))
+        self.assertIn("parts.svg is not what its source draws today", self.run_it().stdout)
+
+    def test_a_drawing_that_is_missing_and_one_that_is_not_the_tools_fail(self):
+        (self.root / "book/figures/gates.svg").unlink()
+        (self.root / "book/figures/by_hand.svg").write_text("<svg/>")
+        ran = self.run_it()
+        self.assertIn("gates.svg is not there", ran.stdout)
+        self.assertIn("by_hand.svg: a figure this tool does not draw", ran.stdout)
+
+    def test_a_drawing_no_page_shows_fails(self):
+        for page in (self.root / "book").glob("*.md"):
+            page.write_text(page.read_text().replace("figures/coverage.svg", "figures/gone.svg"))
+        self.assertIn("coverage.svg: no page under", self.run_it().stdout)
+
+    def test_a_range_of_requirements_is_counted_whole(self):
+        self.assertEqual(check_drawings.uids_of("`STATUS: Accepted` on MON-001 to MON-003, and MON-007."),
+                         ["MON-001", "MON-002", "MON-003", "MON-007"])
 
 
 class Decisions(Tree):

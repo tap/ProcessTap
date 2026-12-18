@@ -1,0 +1,45 @@
+<!-- Copyright 2026 Timothy Place -->
+<!-- Drawn by tools/check_drawings.py from the work product it shows. Do not edit: run it with --write. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 804 332" width="804" height="332" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#666666"/></marker></defs>
+<title>Each design&#x27;s units</title>
+<rect width="804" height="332" rx="6" fill="#ffffff"/>
+<rect x="16.0" y="12.0" width="772.0" height="148.0" rx="4" fill="#f1f1f1" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="30.0" y="36.0" font-size="12" text-anchor="start" fill="#191919" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">level.md</text>
+<text x="30.0" y="54.0" font-size="10" text-anchor="start" fill="#666666">3 units</text>
+<rect x="32.0" y="66.0" width="236.0" height="66.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="40.0" y="81.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-U01 The high-pass</text>
+<text x="40.0" y="95.0" font-size="10" text-anchor="start" fill="#666666">part HighPass</text>
+<text x="40.0" y="109.0" font-size="10" text-anchor="start" fill="#666666">answers MON-004, MON-005, MON-013</text>
+<text x="40.0" y="123.0" font-size="10" text-anchor="start" fill="#666666">3 cells of the model, 1 test</text>
+<rect x="284.0" y="66.0" width="236.0" height="80.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="292.0" y="81.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-U02 The detector</text>
+<text x="292.0" y="95.0" font-size="10" text-anchor="start" fill="#666666">part Meter</text>
+<text x="292.0" y="109.0" font-size="10" text-anchor="start" fill="#666666">answers MON-002, MON-003, MON-005,</text>
+<text x="292.0" y="123.0" font-size="10" text-anchor="start" fill="#666666">MON-006, MON-012, MON-014</text>
+<text x="292.0" y="137.0" font-size="10" text-anchor="start" fill="#666666">4 cells of the model, 1 test</text>
+<rect x="536.0" y="66.0" width="236.0" height="80.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="544.0" y="81.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-U03 The scale</text>
+<text x="544.0" y="95.0" font-size="10" text-anchor="start" fill="#666666">part Meter</text>
+<text x="544.0" y="109.0" font-size="10" text-anchor="start" fill="#666666">answers MON-001, MON-007, MON-008,</text>
+<text x="544.0" y="123.0" font-size="10" text-anchor="start" fill="#666666">MON-013</text>
+<text x="544.0" y="137.0" font-size="10" text-anchor="start" fill="#666666">2 cells of the model, 1 test</text>
+<rect x="16.0" y="172.0" width="772.0" height="148.0" rx="4" fill="#f1f1f1" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="30.0" y="196.0" font-size="12" text-anchor="start" fill="#191919" font-weight="600" font-family="ui-monospace, Menlo, Consolas, monospace">threads.md</text>
+<text x="30.0" y="214.0" font-size="10" text-anchor="start" fill="#666666">3 units</text>
+<rect x="32.0" y="226.0" width="236.0" height="66.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="40.0" y="241.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-U04 The queue</text>
+<text x="40.0" y="255.0" font-size="10" text-anchor="start" fill="#666666">part BlockQueue</text>
+<text x="40.0" y="269.0" font-size="10" text-anchor="start" fill="#666666">answers MON-009, MON-011</text>
+<text x="40.0" y="283.0" font-size="10" text-anchor="start" fill="#666666">3 cells of the model, 4 tests</text>
+<rect x="284.0" y="226.0" width="236.0" height="66.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="292.0" y="241.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-U05 The mailbox</text>
+<text x="292.0" y="255.0" font-size="10" text-anchor="start" fill="#666666">part Mailbox</text>
+<text x="292.0" y="269.0" font-size="10" text-anchor="start" fill="#666666">answers MON-008</text>
+<text x="292.0" y="283.0" font-size="10" text-anchor="start" fill="#666666">2 cells of the model, 1 test</text>
+<rect x="536.0" y="226.0" width="236.0" height="66.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="544.0" y="241.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-U06 The three calls</text>
+<text x="544.0" y="255.0" font-size="10" text-anchor="start" fill="#666666">part LevelMonitor</text>
+<text x="544.0" y="269.0" font-size="10" text-anchor="start" fill="#666666">answers MON-008, MON-010, MON-011</text>
+<text x="544.0" y="283.0" font-size="10" text-anchor="start" fill="#666666">1 cell of the model, 6 tests</text>
+</svg>

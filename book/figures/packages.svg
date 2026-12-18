@@ -1,0 +1,47 @@
+<!-- Copyright 2026 Timothy Place -->
+<!-- Drawn by tools/check_drawings.py from the work product it shows. Do not edit: run it with --write. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 388" width="820" height="388" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#666666"/></marker></defs>
+<title>The plan&#x27;s work packages, in the maintainer&#x27;s minutes</title>
+<rect width="820" height="388" rx="6" fill="#ffffff"/>
+<text x="16.0" y="31.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">example/requirements/monitor.sdoc</text>
+<rect x="250.0" y="20.0" width="99.7" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="357.7" y="31.0" font-size="10" text-anchor="start" fill="#191919">79 min, 4 pull requests</text>
+<text x="16.0" y="57.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">example/model/monitor.sysml</text>
+<rect x="250.0" y="46.0" width="89.6" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="347.6" y="57.0" font-size="10" text-anchor="start" fill="#191919">71 min, 2 pull requests</text>
+<text x="16.0" y="83.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">example/design/level.md</text>
+<rect x="250.0" y="72.0" width="69.4" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="327.4" y="83.0" font-size="10" text-anchor="start" fill="#191919">55 min, 1 pull request</text>
+<text x="16.0" y="109.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">example/design/threads.md</text>
+<rect x="250.0" y="98.0" width="15.1" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="273.1" y="109.0" font-size="10" text-anchor="start" fill="#191919">12 min, 1 pull request</text>
+<text x="16.0" y="135.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">example/include, example/tests</text>
+<rect x="250.0" y="124.0" width="118.7" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="376.7" y="135.0" font-size="10" text-anchor="start" fill="#191919">94 min, 3 pull requests</text>
+<text x="16.0" y="161.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">example/decisions.md</text>
+<rect x="250.0" y="150.0" width="12.6" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="270.6" y="161.0" font-size="10" text-anchor="start" fill="#191919">10 min, 1 pull request</text>
+<text x="16.0" y="187.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">example/reviews/2026-12-17.md</text>
+<rect x="250.0" y="176.0" width="17.7" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="275.7" y="187.0" font-size="10" text-anchor="start" fill="#191919">14 min, 1 pull request</text>
+<text x="16.0" y="213.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">tools</text>
+<rect x="250.0" y="202.0" width="69.4" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="327.4" y="213.0" font-size="10" text-anchor="start" fill="#191919">55 min, 4 pull requests</text>
+<text x="16.0" y="239.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">book, chapters 1 to 7</text>
+<rect x="250.0" y="228.0" width="314.4" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="572.4" y="239.0" font-size="10" text-anchor="start" fill="#191919">249 min, 7 pull requests</text>
+<text x="16.0" y="265.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">docs, .github/workflows</text>
+<rect x="250.0" y="254.0" width="380.0" height="14.0" rx="4" fill="#257de0" stroke="#257de0" stroke-width="1.0"/>
+<text x="638.0" y="265.0" font-size="10" text-anchor="start" fill="#191919">301 min, 3 pull requests</text>
+<text x="16.0" y="291.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">example/plan.md</text>
+<rect x="250.0" y="280.0" width="25.2" height="14.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.0" stroke-dasharray="4 3"/>
+<text x="283.2" y="291.0" font-size="10" text-anchor="start" fill="#666666">20 min estimated</text>
+<text x="16.0" y="317.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">book, chapters 8 to 10</text>
+<rect x="250.0" y="306.0" width="56.8" height="14.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.0" stroke-dasharray="4 3"/>
+<text x="314.8" y="317.0" font-size="10" text-anchor="start" fill="#666666">45 min estimated</text>
+<text x="16.0" y="343.0" font-size="10" text-anchor="start" fill="#191919" font-family="ui-monospace, Menlo, Consolas, monospace">book, the appendices</text>
+<rect x="250.0" y="332.0" width="37.9" height="14.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="1.0" stroke-dasharray="4 3"/>
+<text x="295.9" y="343.0" font-size="10" text-anchor="start" fill="#666666">30 min estimated</text>
+<text x="250.0" y="374.0" font-size="10" text-anchor="start" fill="#666666">Filled: the time from each pull request&#x27;s opening to its merge, summed. Dashed: an estimate.</text>
+</svg>

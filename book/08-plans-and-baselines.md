@@ -65,6 +65,12 @@ an estimate and an actual in the maintainer's minutes, and the pull requests it 
 | `example/plan.md` | 900 | 20 | | |
 ```
 
+:::{figure} figures/packages.svg
+:alt: Thirteen work packages as bars of minutes, ten with actuals and three with estimates.
+
+The plan's work packages. The two longest bars are this book and the repository's first pages, not the example.
+:::
+
 The units are the thesis. A conventional plan estimates the writer's hours, and here the
 writer is an agent whose hours cost little. The scarce quantities are how much you must read
 and how long a decision takes you, so those are what the plan budgets. Its objective is that a

@@ -1,0 +1,115 @@
+<!-- Copyright 2026 Timothy Place -->
+<!-- Drawn by tools/check_drawings.py from the work product it shows. Do not edit: run it with --write. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 434" width="728" height="434" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#666666"/></marker></defs>
+<title>What each decision changed and accepted</title>
+<rect width="728" height="434" rx="6" fill="#ffffff"/>
+<text x="280.0" y="24.0" font-size="11" text-anchor="middle" fill="#191919" font-weight="600">D-001</text>
+<text x="280.0" y="38.0" font-size="9" text-anchor="middle" fill="#666666">2026-12-17</text>
+<text x="376.0" y="24.0" font-size="11" text-anchor="middle" fill="#191919" font-weight="600">D-002</text>
+<text x="376.0" y="38.0" font-size="9" text-anchor="middle" fill="#666666">2026-12-17</text>
+<text x="472.0" y="24.0" font-size="11" text-anchor="middle" fill="#191919" font-weight="600">D-003</text>
+<text x="472.0" y="38.0" font-size="9" text-anchor="middle" fill="#666666">2026-12-17</text>
+<text x="568.0" y="24.0" font-size="11" text-anchor="middle" fill="#191919" font-weight="600">D-004</text>
+<text x="568.0" y="38.0" font-size="9" text-anchor="middle" fill="#666666">2026-12-17</text>
+<text x="664.0" y="24.0" font-size="11" text-anchor="middle" fill="#191919" font-weight="600">D-005</text>
+<text x="664.0" y="38.0" font-size="9" text-anchor="middle" fill="#666666">2026-12-17</text>
+<line x1="224.0" y1="68.0" x2="704.0" y2="68.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="59.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="72.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-001</text>
+<text x="90.0" y="72.0" font-size="10" text-anchor="start" fill="#666666">The scale</text>
+<rect x="436.0" y="59.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="72.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">4ee17578</text>
+<line x1="224.0" y1="92.0" x2="704.0" y2="92.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="83.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="96.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-002</text>
+<text x="90.0" y="96.0" font-size="10" text-anchor="start" fill="#666666">Bursts</text>
+<rect x="436.0" y="83.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="96.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">f9386ecf</text>
+<line x1="224.0" y1="116.0" x2="704.0" y2="116.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="107.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="120.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-003</text>
+<text x="90.0" y="120.0" font-size="10" text-anchor="start" fill="#666666">The return</text>
+<rect x="436.0" y="107.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="120.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">dc38210e</text>
+<line x1="224.0" y1="140.0" x2="704.0" y2="140.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="131.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="144.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-004</text>
+<text x="90.0" y="144.0" font-size="10" text-anchor="start" fill="#666666">Across frequency</text>
+<circle cx="280.0" cy="140.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<rect x="436.0" y="131.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="144.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">1a51215a</text>
+<rect x="532.0" y="131.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="568.0" y="144.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">3de711a9</text>
+<line x1="224.0" y1="164.0" x2="704.0" y2="164.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="155.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="168.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-005</text>
+<text x="90.0" y="168.0" font-size="10" text-anchor="start" fill="#666666">A constant offset</text>
+<rect x="436.0" y="155.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="168.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">28e75ec0</text>
+<line x1="224.0" y1="188.0" x2="704.0" y2="188.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="179.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="192.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-006</text>
+<text x="90.0" y="192.0" font-size="10" text-anchor="start" fill="#666666">Either polarity</text>
+<rect x="436.0" y="179.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="192.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">fed17170</text>
+<line x1="224.0" y1="212.0" x2="704.0" y2="212.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="203.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="216.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-007</text>
+<text x="90.0" y="216.0" font-size="10" text-anchor="start" fill="#666666">The floor</text>
+<rect x="436.0" y="203.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="216.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">059e1df0</text>
+<line x1="224.0" y1="236.0" x2="704.0" y2="236.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="227.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="240.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-008</text>
+<text x="90.0" y="240.0" font-size="10" text-anchor="start" fill="#666666">The report</text>
+<rect x="436.0" y="227.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="240.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">03399dee</text>
+<line x1="224.0" y1="260.0" x2="704.0" y2="260.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="251.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="264.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-009</text>
+<text x="90.0" y="264.0" font-size="10" text-anchor="start" fill="#666666">The interrupt</text>
+<rect x="436.0" y="251.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="264.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">67c8391a</text>
+<line x1="224.0" y1="284.0" x2="704.0" y2="284.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="275.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="36.0" y="288.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-010</text>
+<text x="90.0" y="288.0" font-size="10" text-anchor="start" fill="#666666">Fixed memory</text>
+<rect x="436.0" y="275.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="288.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">4c979f5b</text>
+<line x1="224.0" y1="308.0" x2="704.0" y2="308.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="299.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<text x="36.0" y="312.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-011</text>
+<text x="90.0" y="312.0" font-size="10" text-anchor="start" fill="#666666">Blocks lost</text>
+<rect x="436.0" y="299.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="312.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">45e69927</text>
+<line x1="224.0" y1="332.0" x2="704.0" y2="332.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="323.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<text x="36.0" y="336.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-012</text>
+<text x="90.0" y="336.0" font-size="10" text-anchor="start" fill="#666666">Not a peak detector</text>
+<rect x="436.0" y="323.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="336.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">eab282d1</text>
+<rect x="628.0" y="323.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="664.0" y="336.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">7a7161b2</text>
+<line x1="224.0" y1="356.0" x2="704.0" y2="356.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="347.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<text x="36.0" y="360.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-013</text>
+<text x="90.0" y="360.0" font-size="10" text-anchor="start" fill="#666666">Low levels</text>
+<circle cx="376.0" cy="356.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<rect x="436.0" y="347.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="360.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">cf765033</text>
+<line x1="224.0" y1="380.0" x2="704.0" y2="380.0" stroke="#f1f1f1" stroke-width="1.0"/>
+<rect x="16.0" y="371.0" width="12.0" height="15.0" rx="4" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<text x="36.0" y="384.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">MON-014</text>
+<text x="90.0" y="384.0" font-size="10" text-anchor="start" fill="#666666">A sine locked to the clock</text>
+<circle cx="280.0" cy="380.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<rect x="436.0" y="371.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="472.0" y="384.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">7ff0639d</text>
+<rect x="532.0" y="371.0" width="72.0" height="17.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="568.0" y="384.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">03dc0225</text>
+<circle cx="22.0" cy="411.0" r="5" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+<text x="36.0" y="414.0" font-size="10" text-anchor="start" fill="#666666">changed or added, not yet accepted</text>
+<rect x="232.0" y="402.0" width="72.0" height="16.0" rx="4" fill="#191919" stroke="#191919" stroke-width="1.0"/>
+<text x="268.0" y="414.0" font-size="10" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace">fingerprint</text>
+<text x="314.0" y="414.0" font-size="10" text-anchor="start" fill="#666666">accepted, with the fingerprint of the text accepted</text>
+</svg>

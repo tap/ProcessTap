@@ -73,6 +73,12 @@ to read about this example.
 | Design of the arithmetic, `level.md` | Is this the right way to compute it, and are its limits acceptable? | 2,000 | 1,375 |
 | Design of the threads, `threads.md` | The same, for what passes between threads | 2,000 | 1,346 |
 
+:::{figure} figures/budgets.svg
+:alt: Four bars, each a work product's words against its budget.
+
+The same four, drawn. Every figure in this book is drawn by `tools/check_drawings.py` from the work product it shows, and CI fails when one is not what would be drawn today.
+:::
+
 % holds 5,021: python3 tools/check_budgets.py :: example/(?:requirements/monitor\.sdoc|model/monitor\.sysml|design/\w+\.md): (\d+) of
 `python3 tools/check_budgets.py` prints the third and fourth columns and fails when a file
 passes its budget or has none. The four files come to 5,021 words, about two chapters of this book, for a
@@ -103,6 +109,12 @@ These are three of its fourteen rows:
 | MON-002 Bursts | Promise | Meter | MON-U02 | `level_numbers.cpp`: `bursts()` |
 | MON-009 The interrupt | Promise | BlockQueue | MON-U04 | `monitor_calls.cpp`: `a_refused_push_does_not_wait()`; `threads_stress.cpp`: `the_queue()` |
 | MON-011 Blocks lost | Limit | BlockQueue, LevelMonitor | MON-U04, MON-U06 | `threads_numbers.cpp`: `dropped_over()`, and four more |
+
+:::{figure} figures/chain.svg
+:alt: MON-011 followed from its stakeholder need through its two parts and two units to its five tests.
+
+MON-011's row, drawn whole. Each column is written once, in the file named under its heading.
+:::
 
 A *Promise* says what the software does. A *Limit* says where a promise stops: MON-011 states
 how many blocks are lost when the measuring thread is held up. Chapter 3 explains why a limit
@@ -137,13 +149,20 @@ maintainer merges. The job's steps are the gates.
 | No heap | The compiled monitor against the list of symbols an allocator, an exception or run-time type information would need | `tools/check_no_heap.py`, from `ctest` |
 | Book | Each chapter against the table of contents and the files it links to | `tools/check_book.py` |
 | Figures | Each figure this book marks against what its command prints today | `tools/check_figures.py` |
+| Drawings | Each drawing in this book against the work product it is drawn from | `tools/check_drawings.py` |
+
+:::{figure} figures/gates.svg
+:alt: A grid of six checks against ten work products, with a dot where a check reads one.
+
+The neighbours, drawn from the paths at each tool's head. A line joins the work products one check holds against each other. The checks that hold one product against a limit of its own, such as the budgets, are not in it.
+:::
 
 The job takes about a minute. The run on the commit that added the allocator scan started at
 14:27:53 and ended at 14:28:55
 (`gh api repos/tap/processtap/actions/runs/50074222654/jobs`).
 
-% holds 1,954: wc -l tools/check_*.py :: (\d+) total
-The tools are small enough to read. The eleven checks are 1,954 lines of Python between them
+% holds 2,480: wc -l tools/check_*.py :: (\d+) total
+The tools are small enough to read. The twelve checks are 2,480 lines of Python between them
 (`wc -l tools/check_*.py`), each one file with no dependency, so you can copy one into your
 own repository as it stands.
 
@@ -178,11 +197,11 @@ and you read the new numbers.
 
 Look at the count, and leave the tests themselves.
 
-% holds 131: python3 -m unittest discover -s tools/tests :: Ran (\d+) tests
+% holds 139: python3 -m unittest discover -s tools/tests :: Ran (\d+) tests
 A check that never fails is worth nothing, and catenae's model check reported 0 failures over
 a stale model. So each tool here has tests that seed the defect it exists to find and require
 the tool to fail: a file over budget, a part that owns a file that is not there, a design
-whose printed number is not its cell's, a requirement with no test. There are 131 of them
+whose printed number is not its cell's, a requirement with no test. There are 139 of them
 (`python3 -m unittest discover -s tools/tests`), and they are the first gate to run.
 
 ## What no gate holds

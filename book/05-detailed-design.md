@@ -35,6 +35,12 @@ shape: `example/design/level.md` on the arithmetic, 1,375 words, and
 
 ## A unit
 
+:::{figure} figures/units.svg
+:alt: Two designs, each with three units; each unit names its part, its requirements, its cells and its tests.
+
+The six units of the two designs. A unit is the smallest thing the code and the tests name.
+:::
+
 Look at one unit whole. An assessor will ask for exactly these lines, and so will the agent
 that writes the code.
 

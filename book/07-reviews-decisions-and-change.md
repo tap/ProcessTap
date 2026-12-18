@@ -119,6 +119,12 @@ explaining a requirement better does not need your signature.
 
 ## A change runs back through the chain
 
+:::{figure} figures/decisions.svg
+:alt: Five decisions across, fourteen requirements down; a fingerprint where a decision accepted a requirement's text.
+
+Every decision so far against the requirements it touched. MON-004, MON-012 and MON-014 were each accepted twice: the second fingerprint is the text that stands.
+:::
+
 Look at the order of the commits in the change that answered R1.
 
 MON-014 said a sine at *exactly* 12 kHz can read low. The review found that a sine a quarter

@@ -50,6 +50,7 @@ python3 tools/check_design.py                  # a design's units against the mo
 python3 tools/check_trace.py                   # every requirement and unit has a test that is built and run
 python3 tools/check_decisions.py               # each decision whole; what was accepted is what is there
 python3 tools/check_figures.py                 # a figure the book marks is what its command prints today
+python3 tools/check_drawings.py                # each drawing is what its work product draws today (--write draws)
 python3 tools/check_plan.py                    # the plan's measures are the workflow's, its packages the tree's
 python3 tools/check_baseline.py                # each baseline is the commit it names (needs the whole history)
 cmake -S example -B build && cmake --build build && ctest --test-dir build
@@ -57,8 +58,9 @@ cmake -S example -B build && cmake --build build && ctest --test-dir build
 python3 tools/tests/quick_start.py             # appendix C on starter/, in a repository of its own
 ```
 
-CI runs all fourteen on every pull request (`.github/workflows/gates.yml`). A new Markdown file
-needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`.
+CI runs all fifteen on every pull request (`.github/workflows/gates.yml`). A new Markdown file
+needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`. No figure is drawn
+by hand: a new one is a function in `tools/check_drawings.py`.
 
 ## Git
 
