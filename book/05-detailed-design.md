@@ -111,7 +111,8 @@ level.md: cell 5 (line 226) does not print its output block:
 
 There is no notebook format and no server behind this. The page is Markdown, readable in a
 pull request as it stands, and the tool that runs it is one Python file. Running both designs
-takes about eight seconds (`time python3 tools/check_design.py`). An agent writing a design
+takes seconds, not minutes: 14 on the machine this was written on
+(`time python3 tools/check_design.py`). An agent writing a design
 runs the same tool with `--write` to fill the output blocks in.
 
 % holds 173: python3 tools/check_design.py :: level\.md: its cells are (\d+) of
