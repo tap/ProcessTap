@@ -6,7 +6,7 @@
 
 Three things, each one a way a book goes stale without a reader seeing it:
 
-  1. Every chapter file (`[0-9]*.md` in the book's folder) is named in `myst.yml`'s table of
+  1. Every chapter file (`[0-9A-Z]*.md` in the book's folder: chapters and appendices) is named in `myst.yml`'s table of
      contents, and every file the table names exists. A chapter left out of the table is
      written, reviewed and never published.
   2. A link from a chapter to a file resolves, from the chapter's folder, to a file git
@@ -95,7 +95,7 @@ def check_build(code: int, output: str, chapters: int) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--book", type=pathlib.Path, default=REPO / "book")
-    ap.add_argument("--chapters", default="[0-9]*.md", help="which files are chapters")
+    ap.add_argument("--chapters", default="[0-9A-Z]*.md", help="which files are chapters")
     ap.add_argument("--no-build", action="store_true", help="checks 1 and 2 only")
     args = ap.parse_args()
     book = args.book.resolve()

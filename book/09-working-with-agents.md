@@ -36,7 +36,7 @@ before the session relies on it.
 ## The standing brief is a work product
 
 Look at `CLAUDE.md`, the page the writing agent reads at the start of every session. It has a
-budget of 600 words, like any other work product, and uses 412.
+budget of 600 words, like any other work product, and uses 441.
 
 It is short because of who else must read it. A brief of ten pages is a brief nobody has
 checked, and an agent follows a long brief unevenly. This one has six rules, and each is
@@ -129,8 +129,8 @@ gh api 'repos/tap/processtap/pulls?state=closed&per_page=100' \
   --jq '[.[] | select(.merged_at) | select(.body | test("What to read"))] | length'
 ```
 
-The other nineteen made you find out for yourself. That heading costs the writer a minute,
-and the brief should have demanded it from the first pull request.
+The other nineteen made you find out for yourself. That heading costs the writer a minute.
+The brief demands it now, and should have from the first pull request.
 
 ## What no check holds
 

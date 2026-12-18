@@ -11,6 +11,11 @@ words = 2500
 why = "a chapter is read in one sitting"
 
 [[budget]]
+glob = "book/[A-Z]-*.md"
+words = 1500
+why = "an appendix is looked things up in, not read through"
+
+[[budget]]
 glob = "docs/statement.md"
 words = 1200
 why = "the plan on one page; it stands at 1,145 and may not grow"

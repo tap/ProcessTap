@@ -17,3 +17,6 @@ project:
     - file: 08-plans-and-baselines.md
     - file: 09-working-with-agents.md
     - file: 10-retrofitting.md
+    - file: A-the-mapping.md
+    - file: B-tools-and-versions.md
+    - file: C-quick-start.md
