@@ -34,6 +34,20 @@ for requirements with an open tool that parses it and renders it as web pages. Y
 only that each field is a name, a colon and a value, and that `>>>` and `<<<` enclose a value
 of more than one line.
 
+A requirement alone is not a file StrictDoc will parse. The file opens with a head that names
+the document and the grammar its fields come from:
+
+```text
+[DOCUMENT]
+TITLE: The signal level monitor
+
+[GRAMMAR]
+IMPORT_FROM_FILE: monitor.sgra
+```
+
+The grammar file sits beside it. `starter/requirements/` has the smallest whole pair, two
+requirements and the grammar, to copy.
+
 Three of the fields are sentences, and each has one job.
 
 **WHEN** is a situation somebody outside the software can bring about: a signal arrives, a
@@ -122,7 +136,7 @@ for each component, each under the same budget.
 
 Leave these to CI. Look at them once so you know what a green result covers.
 
-**The grammar.** `monitor.sgra` lists the fields a requirement must have, and says that `KIND`
+**The grammar.** `example/requirements/monitor.sgra` lists the fields a requirement must have, and says that `KIND`
 is one of Promise and Limit and `STATUS` one of Proposed and Accepted. StrictDoc refuses a
 requirement with no rationale, or with a kind the grammar does not name.
 

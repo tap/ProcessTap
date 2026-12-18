@@ -1,0 +1,48 @@
+# Copyright 2026 Timothy Place
+#
+# The gates of steps 1 to 6. Add check_plan.py and check_baseline.py at step 8.
+name: Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0 # a baseline names a commit, and its check needs the history
+      - name: The checks' own battery
+        run: python3 -m unittest discover -s tools/tests
+      - name: Length budgets
+        run: python3 tools/check_budgets.py
+      - name: Banners
+        run: python3 tools/check_banners.py
+      - name: The requirements parse
+        run: |
+          python3 -m venv "$RUNNER_TEMP/strictdoc"
+          "$RUNNER_TEMP/strictdoc/bin/pip" install --quiet -r tools/strictdoc/requirements.txt
+          "$RUNNER_TEMP/strictdoc/bin/strictdoc" export --formats html \
+            --output-dir "$RUNNER_TEMP/requirements" requirements
+      - name: The model is valid and agrees with the tree
+        run: |
+          tools/fetch_opensysml.sh "$RUNNER_TEMP/opensysml" | tail -1 >> "$GITHUB_ENV"
+          PROCESSTAP_OPENSYSML="$RUNNER_TEMP/opensysml/sysml" python3 tools/check_model.py
+      - name: The design's units agree with the model, and its numbers are its cells'
+        run: python3 tools/check_design.py
+      - name: The decisions are whole, and what was accepted is what is there
+        run: python3 tools/check_decisions.py
+      - name: The code builds, its tests pass, and it prints the design's numbers
+        run: |
+          cmake -S . -B "$RUNNER_TEMP/build"
+          cmake --build "$RUNNER_TEMP/build"
+          ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure --output-junit "$RUNNER_TEMP/results.xml"
+      - name: Every requirement and every unit has a test that ran and passed
+        run: python3 tools/check_trace.py --table --results "$RUNNER_TEMP/results.xml"

@@ -16,7 +16,16 @@ another repository as it stands. Each says in its opening comment what it holds 
 | `check_plan.py` | The plan has its fixed sections, every check it names as a measure exists and is run by the workflow and the workflow runs none it leaves out, and each work package names paths that exist, the budget `budgets.toml` gives, and an estimate or an actual | `example/plan.md`, `budgets.toml`, `.github/workflows/gates.yml` |
 | `check_baseline.py` | Each baseline names a commit in the history, the git hash of every configuration item at that commit, and results that all passed, and its items, decisions, fingerprints and rows are what that commit's own tools write for it; prints which items changed since the newest; `--write` records the commit checked out, and refuses a dirty tree, a Proposed requirement and a row that did not pass | `example/baselines/`, the list `ITEMS` in the tool |
 | `check_no_heap.py` | The compiled code needs no allocator, exception or run-time type information from outside itself, read from its undefined symbols | the objects it is given; `--nm` |
-| `check_banners.py` | The copyright banner in each source and page, and that no licence is named | `--holder` |
+| `check_banners.py` | The copyright banner in each source and page, and that no licence is named | `HOLDERS`, `NO_LICENCE` in the tool |
+
+A tool reads this repository's layout, with the work products under `example/`. What is yours
+to change is one block at each tool's head, under the comment "Yours to change": paths, the
+model's top part, the generated package's name, the banner's holders. The tools' tests pin
+their own paths and pass whatever you change. `tests/quick_start.py` copies `starter/` and the
+tools into an empty repository, makes those edits (its `CHANGES` table is all of them), runs
+every step's check, and seeds three defects that must fail.
+
+`check_model.py --write-requirements` writes the package of requirements the model imports.
 
 `review_briefs.md` is not a check: it is what a reviewing agent and a verifying agent are told,
 with the four questions asked of the example.

@@ -38,8 +38,10 @@ import re
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
+# Yours to change: where the requirements and the decisions are.
 REQUIREMENTS = "example/requirements"
 DECISIONS = "example/decisions.md"
+
 ITEMS = ["Date", "Question", "Options", "Recommended", "Decision", "Changed"]
 
 

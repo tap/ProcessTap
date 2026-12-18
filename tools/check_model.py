@@ -33,12 +33,19 @@ import sys
 import tempfile
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
+# Yours to change: where the model and the requirements are, the folders whose files need an owner,
+# the folders an include is resolved against, the model's top part, and the name and banner of
+# the package --write-requirements writes.
 MODEL = "example/model"
 DOCUMENTS = "example/requirements"
 DOCUMENT = DOCUMENTS + "/*.sdoc"
 GENERATED = "example/model/requirements.sysml"
 OWNED_ROOTS = ("example/include/", "example/src/")
 INCLUDE_ROOTS = ("example/include",)
+TOP = "LevelMonitor"
+PACKAGE = "MonitorRequirements"
+BANNER = "Copyright 2026 Timothy Place"
+
 
 
 def requirements_of(document: str) -> list[tuple[str, str]]:
@@ -53,10 +60,10 @@ def required_of(root: pathlib.Path) -> list[tuple[str, str]]:
 
 
 def requirements_sysml(requirements: list[tuple[str, str]]) -> str:
-    lines = ["// Copyright 2026 Timothy Place",
+    lines = [f"// {BANNER}",
              f"// Written by tools/check_model.py --write-requirements from {DOCUMENT}.", "",
-             "package MonitorRequirements {",
-             "    doc /* The monitor's requirements, each by its UID and its title; the text is"
+             f"package {PACKAGE} {{",
+             "    doc /* The requirements, each by its UID and its title; the text is"
              " the document's. */", ""]
     lines += [f"    requirement <'{uid}'> '{title}';" for uid, title in requirements]
     return "\n".join(lines + ["}", ""])
@@ -124,7 +131,7 @@ def includes(text: str) -> list[str]:
 
 
 def check(facts: Facts, tracked: set[str], required: list[str], include_edges: set[tuple[str, str]],
-          top: str = "LevelMonitor") -> list[str]:
+          top: str = TOP) -> list[str]:
     """The failures of checks 2 to 5. `include_edges` are (file, file) pairs, each a tracked path."""
     failures = []
     owner: dict[str, str] = {}

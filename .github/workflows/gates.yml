@@ -67,6 +67,10 @@ jobs:
           cmake -S example -B "$RUNNER_TEMP/example-tsan" -DMONITOR_SANITIZE=thread
           cmake --build "$RUNNER_TEMP/example-tsan"
           ctest --test-dir "$RUNNER_TEMP/example-tsan" --output-on-failure
+      - name: The quick start, on a repository that is not this one
+        run: |
+          PROCESSTAP_STRICTDOC="$RUNNER_TEMP/strictdoc/bin/strictdoc" \
+          PROCESSTAP_OPENSYSML="$RUNNER_TEMP/opensysml/sysml" python3 tools/tests/quick_start.py
       - name: The book builds, whole, with every link resolved
         run: |
           (cd book && npm ci)

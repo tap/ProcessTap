@@ -78,3 +78,18 @@ why = "a record a tool writes: a head, a hash for each configuration item and a 
 glob = "tools/review_briefs.md"
 words = 500
 why = "two briefs an agent is given whole, and a person checks before a review"
+
+[[budget]]
+glob = "starter/**/*.md"
+words = 400
+why = "the starter is the smallest whole project; a page of it that grows is no longer that"
+
+[[budget]]
+glob = "starter/**/*.sdoc"
+words = 300
+why = "two requirements"
+
+[[budget]]
+glob = "starter/**/*.sysml"
+words = 300
+why = "two parts"

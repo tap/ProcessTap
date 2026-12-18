@@ -8,20 +8,39 @@ and keep what you have. If the code exists already, read chapter 10 first: its o
 
 ## Before anything: what you copy, and what you change
 
-Copy `tools/`, `budgets.toml` and `.github/workflows/gates.yml`. The checks are one file each
-with no dependency, and each names the paths it reads in a few constants at its head. This
-repository keeps its work products under `example/`. Yours will not:
+Copy `starter/` and `tools/` into an empty repository. The starter is the smallest tree the
+checks pass on: two requirements with their grammar, a model of two parts, one design with one
+unit, a header, a test, a build file that holds the code to the design, one decision, a
+budget table and a workflow. Each step below replaces a piece of it with yours.
+
+The checks are one file each with no dependency. This repository keeps its work products
+under `example/`, and yours will not, so each tool has one block at its head that is yours to
+change:
 
 ```sh
-grep -n '^[A-Z_]* = "' tools/check_*.py
+grep -n -A12 '^# Yours to change' tools/check_*.py
 ```
 
-Change those to your paths, and `HOLDER` in `tools/check_banners.py` to your copyright line.
-Then run the tools' own tests, which use no path of yours and should pass untouched:
+It holds paths, the name of the model's top part, the name of the package of requirements the
+model imports, and in `tools/check_banners.py` the holders a banner may name. Add your name
+there and leave the one that is there: the tools you copied keep their author's line.
+`CHANGES` in `tools/tests/quick_start.py` is every edit the starter's layout needs, and CI
+here runs that script on every pull request, so the edits are known to work:
+
+```sh
+python3 tools/tests/quick_start.py --keep ../mine    # the starter and the tools, edited, in ../mine
+```
+
+The tools' own tests pin their paths, so they pass whatever you changed:
 
 ```sh
 python3 -m unittest discover -s tools/tests
 ```
+
+Three things the checks assume. They read only files git tracks, so `git add` a file before
+you expect a check to see it. `check_banners.py` refuses a licence file until you set
+`NO_LICENCE = False`. And this repository has chosen no licence yet, as its
+README says.
 
 ## The steps
 
@@ -33,11 +52,13 @@ when `tools/check_budgets.py` and `tools/check_banners.py` pass. Chapters 2 and 
 
 **2. Requirements for one component.** Choose a component small enough to finish. Write its
 requirements as WHEN and THEN with a rationale, each a Promise or a Limit, all Proposed. Do
-not accept them yet. Green when StrictDoc exports them. Chapter 3.
+not accept them yet. Green when StrictDoc exports them, by the command in the starter's
+workflow. Chapter 3.
 
 **3. The model, with planned parts.** Name the parts, the files each will own, what may
 depend on what, and which requirement each satisfies. Mark the parts planned if there is no
-code. Green when `tools/check_model.py` passes. Chapter 4.
+code. Write the generated package with `tools/check_model.py --write-requirements`. Green
+when `tools/check_model.py` passes. Chapter 4.
 
 **4. One design, before its code.** Units first, each with a small model in the page that
 prints its numbers. Expect the model to contradict a requirement or two. That is the step
@@ -49,7 +70,8 @@ decision entry with their fingerprints. Green when `tools/check_decisions.py` pa
 Chapter 7.
 
 **6. Code and tests.** Each test names the requirement or unit it holds, and prints the
-design's lines. Green when the build's tests pass, `tools/check_trace.py` finds a test for
+design's lines; the build file runs it a second time under `check_design.py --printed-by`,
+as the starter's does. Green when the build's tests pass, `tools/check_trace.py` finds a test for
 every requirement and unit, and the planned parts are planned no longer. Chapter 6.
 
 **7. A review.** Four agents with one question each, two verifiers, one page. Use
@@ -57,8 +79,9 @@ every requirement and unit, and the planned parts are planned no longer. Chapter
 request. Chapter 7.
 
 **8. The plan and a baseline.** Write the plan once the first component has shown you what
-a work product costs you, and before the second. Then record the baseline. Green when
-`tools/check_plan.py` and `tools/check_baseline.py` pass. Chapter 8.
+a work product costs you, and before the second. Then record the baseline, and add both checks to the workflow and a
+row for baselines to the budget table. Green when `tools/check_plan.py` and
+`tools/check_baseline.py` pass. Chapter 8.
 
 This book's example took the steps in this order with one exception, which it regrets: the
 plan came last.

@@ -1,0 +1,35 @@
+[DOCUMENT]
+TITLE: The gauge
+METADATA:
+  COPYRIGHT: Copyright 2026 Timothy Place
+
+[GRAMMAR]
+IMPORT_FROM_FILE: gauge.sgra
+
+[TEXT]
+STATEMENT: >>>
+What the gauge does, as its user sees it: it turns a 12-bit count from a sender into a whole
+percentage. A *count* is 0 to 4095. This document is the starter's: replace it with yours.
+<<<
+
+[REQUIREMENT]
+UID: GAU-001
+TITLE: The scale
+KIND: Promise
+STATUS: Accepted
+WHEN: A count from 0 to 4095 is given.
+THEN: The percentage is 0 at 0, 100 at 4095, and between them within 0.5 of the count times 100 over 4095.
+RATIONALE: >>>
+The user reads whole percentages, so the nearest one is what is promised.
+<<<
+
+[REQUIREMENT]
+UID: GAU-002
+TITLE: A count out of range
+KIND: Limit
+STATUS: Accepted
+WHEN: A count above 4095 is given.
+THEN: The percentage is 100.
+RATIONALE: >>>
+A sender can fail high. The gauge does not report more than full, and it does not report the fault.
+<<<

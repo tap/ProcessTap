@@ -53,9 +53,10 @@ python3 tools/check_plan.py                    # the plan's measures are the wor
 python3 tools/check_baseline.py                # each baseline is the commit it names (needs the whole history)
 cmake -S example -B build && cmake --build build && ctest --test-dir build
                                                # the example, its tests, and the code against the design
+python3 tools/tests/quick_start.py             # appendix C on starter/, in a repository of its own
 ```
 
-CI runs all twelve on every pull request (`.github/workflows/gates.yml`). A new Markdown file
+CI runs all thirteen on every pull request (`.github/workflows/gates.yml`). A new Markdown file
 needs a row in `budgets.toml`, and a new chapter a line in `book/myst.yml`.
 
 ## Git

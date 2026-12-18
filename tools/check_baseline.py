@@ -44,6 +44,8 @@ import tempfile
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 TOOLS = pathlib.Path(__file__).resolve().parent
+# Yours to change: where the baselines and the decisions are, the configuration items, and the
+# banner of a record --write writes.
 BASELINES = "example/baselines"
 DECISIONS = "example/decisions.md"
 ITEMS = [
@@ -60,6 +62,8 @@ ITEMS = [
     "budgets.toml",
     ".github/workflows",
 ]
+BANNER = "Copyright 2026 Timothy Place"
+
 HEAD_ITEMS = ["Commit", "Date", "Purpose", "Decisions", "Accepts"]
 
 
@@ -197,7 +201,7 @@ def write(root: pathlib.Path, name: str, junit: pathlib.Path, purpose: str) -> l
                              capture_output=True, text=True, check=True).stdout.strip()
     decisions = re.findall(r"^## (D-\d+)", (root / DECISIONS).read_text(encoding="utf-8"), re.M)
     commit = git(root, "rev-parse", "HEAD")[1]
-    lines = ["<!-- Copyright 2026 Timothy Place -->", "", f"# Baseline {name}", "",
+    lines = [f"<!-- {BANNER} -->", "", f"# Baseline {name}", "",
              "Written by `tools/check_baseline.py --write`; the check holds every line of it to the commit.", "",
              f"- Commit: `{commit}`", f"- Date: {datetime.date.today().isoformat()}", f"- Purpose: {purpose}",
              f"- Decisions: {', '.join(decisions)}", accepts, "",

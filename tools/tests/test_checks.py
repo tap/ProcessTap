@@ -3,7 +3,9 @@
 
     python3 -m unittest discover -s tools/tests
 """
+import json
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,6 +24,16 @@ import check_model  # noqa: E402
 import check_no_heap  # noqa: E402
 import check_plan  # noqa: E402
 import check_trace  # noqa: E402
+
+# The tests build trees of their own, so they pin the paths and names the tools read: a reader
+# who changes the block at a tool's head changes nothing here.
+check_design.DESIGNS, check_design.MODEL = "example/design", "example/model/monitor.sysml"
+check_trace.REQUIREMENTS, check_trace.DESIGNS = "example/requirements", "example/design"
+check_trace.MODEL, check_trace.TESTS = "example/model/monitor.sysml", "example/tests"
+check_trace.BUILD = "example/CMakeLists.txt"
+check_decisions.REQUIREMENTS, check_decisions.DECISIONS = "example/requirements", "example/decisions.md"
+check_plan.PLAN, check_plan.WORKFLOW = "example/plan.md", ".github/workflows/gates.yml"
+check_model.OWNED_ROOTS, check_model.INCLUDE_ROOTS = ("example/include/", "example/src/"), ("example/include",)
 
 
 class Tree(unittest.TestCase):
@@ -868,13 +880,15 @@ class Baseline(Tree):
                          ["0.1.md: notes is not a configuration item"])
 
     def test_a_record_lists_the_items_of_the_tool_at_its_commit(self):
-        text = (TOOLS / "check_baseline.py").read_text(encoding="utf-8").replace('    "budgets.toml",\n', "")
+        last = check_baseline.ITEMS[-1]
+        text = re.sub(r"(?ms)^ITEMS = \[.*?\]", "ITEMS = " + json.dumps(check_baseline.ITEMS[:-1]),
+                      (TOOLS / "check_baseline.py").read_text(encoding="utf-8"), count=1)
         self.write("tools/check_baseline.py", text)
         self.git("commit", "-q", "-am", "an older tool, with a shorter list")
         self.commit = self.git("rev-parse", "HEAD")
-        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(drop="budgets.toml")), [])
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(drop=last)), [])
         self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record()),
-                         ["0.1.md: budgets.toml is not a configuration item"])
+                         [f"0.1.md: {last} is not a configuration item"])
 
     def test_a_result_row_of_another_shape_is_still_read(self):
         text = self.record().replace("| MON-001 One | Promise | t | passed |", "|\tMON-001 One | Promise | t | failed |")
@@ -909,8 +923,8 @@ class Baseline(Tree):
         self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text), ["0.1.md: tools is in it 2 times"])
 
     def test_two_records_of_one_commit_fail(self):
-        self.write("example/baselines/0.1.md", self.record())
-        self.write("example/baselines/0.2.md", self.record())
+        self.write(check_baseline.BASELINES + "/0.1.md", self.record())
+        self.write(check_baseline.BASELINES + "/0.2.md", self.record())
         ran = subprocess.run([sys.executable, str(TOOLS / "check_baseline.py"), "--root", str(self.root)],
                              capture_output=True, text=True, check=False)
         self.assertIn("check_baseline: 0.1.md and 0.2.md name one commit, and a commit has one baseline", ran.stdout)

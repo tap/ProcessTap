@@ -1,0 +1,36 @@
+# Copyright 2026 Timothy Place
+#
+# Every Markdown file has a budget in words. A file with none fails, and so does a row that
+# matches no file.
+
+cover = ["**/*.md", "**/*.sdoc", "**/*.sysml"]
+
+[[budget]]
+glob = "README.md"
+words = 300
+why = "what this repository is"
+
+[[budget]]
+glob = "design/*.md"
+words = 2000
+why = "a design is read in one sitting"
+
+[[budget]]
+glob = "decisions.md"
+words = 1500
+why = "the decisions are read whole"
+
+[[budget]]
+glob = "requirements/*.sdoc"
+words = 1500
+why = "the requirements are read whole"
+
+[[budget]]
+glob = "model/*.sysml"
+words = 900
+why = "the model is read whole"
+
+[[budget]]
+glob = "tools/*.md"
+words = 900
+why = "the tools' own pages, copied with them"
