@@ -17,13 +17,19 @@ and check_trace.py, so it is the one tool here that is not copied alone.
 
 The check fails when a record
 
-1. lacks an item of its head (Commit, Date, Purpose, Decisions, Accepts) or a section;
+1. lacks an item of its head (Commit, Date, Purpose, Decisions, Accepts) or a section, or has
+   one twice;
 2. names a commit that is not in the history of the one checked out, which needs the whole
-   history: a shallow clone fails here and says so;
+   history: a shallow clone fails here and says so; or names the commit of another record;
 3. gives a configuration item a hash that is not the item's at that commit, so a record cannot
-   be edited into naming other content; or, in the newest record, leaves one of ITEMS out (an
-   older record keeps the list it was written with, so the list can grow);
-4. has a result that is not `passed`, or no results.
+   be edited into naming other content; or does not list exactly the items that the tool at
+   that commit listed (ITEMS there, so the list can grow and an old record cannot shrink);
+4. has a Decisions or Accepts line, or a row of its results, that is not what the tools at that
+   commit write for that commit: the check unpacks the commit and runs them again;
+5. has a result that is not `passed`, or a date that is no date or is before the commit's.
+
+What it cannot hold is the word `passed` itself: the run is over, and the record of it is all
+there is. `--write` takes it from a report, and CI runs the same tests on every pull request.
 
 It also prints the configuration status: which items differ now from the newest baseline.
 That is information and never a failure; work after a baseline is what a baseline is for.
@@ -34,10 +40,12 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 TOOLS = pathlib.Path(__file__).resolve().parent
 BASELINES = "example/baselines"
+DECISIONS = "example/decisions.md"
 ITEMS = [
     "example/requirements",
     "example/model",
@@ -66,21 +74,48 @@ def hash_at(root: pathlib.Path, commit: str, item: str) -> str | None:
 
 
 def parse(text: str) -> tuple[dict, dict, list]:
-    """A record's head items, its items' hashes and its result of each row."""
+    """A record's head items, its items' hashes and the rows of its results."""
     head = dict(re.findall(r"^- (\w+): (.+(?:\n  .+)*)$", text, re.M))
     hashes = dict(re.findall(r"^\| `([^`]+)` \| `([0-9a-f]{40})` \|$", text, re.M))
     results = text.split("\n## Results\n", 1)[1] if "\n## Results\n" in text else ""
-    rows = [line.rstrip(" |").rsplit("|", 1)[-1].strip()
-            for line in results.split("\n") if re.match(r"\| [A-Z]+-\d+ ", line)]
+    rows = [line.strip() for line in results.split("\n") if line.strip().startswith("|")]
     return head, hashes, rows
 
 
-def check_record(root: pathlib.Path, name: str, text: str, newest: bool = True) -> list:
+def at_commit(root: pathlib.Path, commit: str) -> dict:
+    """What the tools at a commit write for that commit: its items, decisions, accepts and trace table."""
+    with tempfile.TemporaryDirectory() as holder:
+        archive = subprocess.run(["git", "-C", str(root), "archive", commit], capture_output=True, check=False)
+        subprocess.run(["tar", "-x", "-C", holder], input=archive.stdout, check=False)
+        then = pathlib.Path(holder)
+
+        def ran(tool: str, *arguments: str) -> str:
+            if not (then / "tools" / tool).exists():
+                return ""
+            return subprocess.run([sys.executable, str(then / "tools" / tool), "--root", holder, *arguments],
+                                  capture_output=True, text=True, check=False).stdout
+
+        tool = then / "tools/check_baseline.py"
+        listed = re.search(r"^ITEMS = \[(.*?)\]", tool.read_text(encoding="utf-8"), re.M | re.S) if tool.exists() else None
+        table = [line for line in ran("check_trace.py", "--table").split("\n") if line.startswith("|")]
+        uids = [match.group(1) for line in table for match in [re.match(r"\| ([A-Z]+-\d+) ", line)] if match]
+        decisions = then / DECISIONS
+        return {
+            "items": re.findall(r'"([^"]+)"', listed.group(1)) if listed else [],
+            "table": table,
+            "accepts": ran("check_decisions.py", "--accept", *uids).strip().removeprefix("- Accepts: "),
+            "decisions": ", ".join(re.findall(r"^## (D-\d+)", decisions.read_text(encoding="utf-8"), re.M))
+            if decisions.exists() else "",
+        }
+
+
+def check_record(root: pathlib.Path, name: str, text: str) -> list:
     failures = []
     head, hashes, rows = parse(text)
     for item in HEAD_ITEMS:
-        if item not in head:
-            failures.append(f"{name}: no '- {item}:' item")
+        count = len(re.findall(rf"^- {item}:", text, re.M))
+        if count != 1:
+            failures.append(f"{name}: no '- {item}:' item" if count == 0 else f"{name}: {count} '- {item}:' items")
     for section in ("## Items", "## Results"):
         if f"\n{section}\n" not in text:
             failures.append(f"{name}: no '{section}' section")
@@ -91,18 +126,37 @@ def check_record(root: pathlib.Path, name: str, text: str, newest: bool = True) 
         shallow = git(root, "rev-parse", "--is-shallow-repository")[1] == "true"
         return failures + [f"{name}: commit {commit[:8]} is not in this history"
                            + (" (the clone is shallow; a baseline needs the whole history)" if shallow else "")]
-    for item in ITEMS:
-        if item not in hashes and newest:
+    then = at_commit(root, commit)
+    named = re.findall(r"^\| `([^`]+)` \| `[0-9a-f]{40}` \|$", text, re.M)
+    for item in sorted(set(named)):
+        if named.count(item) > 1:
+            failures.append(f"{name}: {item} is in it {named.count(item)} times")
+    for item in then["items"]:
+        if item not in hashes:
             failures.append(f"{name}: the configuration item {item} is not in it")
     for item, recorded in hashes.items():
-        if item not in ITEMS and newest:
+        if item not in then["items"]:
             failures.append(f"{name}: {item} is not a configuration item")
         elif recorded != hash_at(root, commit, item):
             failures.append(f"{name}: {item} is not {recorded[:8]} at commit {commit[:8]}")
-    if not rows:
+    for item in ("Decisions", "Accepts"):
+        if item in head and " ".join(head[item].split()) != then[item.lower()]:
+            failures.append(f"{name}: its {item} line is not what commit {commit[:8]} gives")
+    try:
+        if datetime.date.fromisoformat(head.get("Date", "")) < datetime.date.fromisoformat(
+                git(root, "show", "-s", "--format=%cs", commit)[1]):
+            failures.append(f"{name}: its date is before its commit's")
+    except ValueError:
+        failures.append(f"{name}: its date is no date")
+    data = [row for row in rows[2:]]
+    if not data:
         failures.append(f"{name}: it holds no results")
-    for verdict in sorted(set(rows) - {"passed"}):
-        failures.append(f"{name}: a result is '{verdict}', and a baseline is of what passed")
+    for row in data:
+        verdict = row.rstrip(" |").rsplit("|", 1)[-1].strip()
+        if verdict != "passed":
+            failures.append(f"{name}: a result is '{verdict}', and a baseline is of what passed")
+    if [row.rstrip(" |").rsplit("|", 1)[0].strip() + " |" for row in data] != then["table"][2:]:
+        failures.append(f"{name}: its results are not the rows commit {commit[:8]} gives")
     return failures
 
 
@@ -141,7 +195,7 @@ def write(root: pathlib.Path, name: str, junit: pathlib.Path, purpose: str) -> l
     uids = [re.match(r"\| ([A-Z]+-\d+) ", line).group(1) for line in table[2:]]
     accepts = subprocess.run([sys.executable, str(TOOLS / "check_decisions.py"), "--root", str(root), "--accept", *uids],
                              capture_output=True, text=True, check=True).stdout.strip()
-    decisions = re.findall(r"^## (D-\d+)", (root / "example/decisions.md").read_text(encoding="utf-8"), re.M)
+    decisions = re.findall(r"^## (D-\d+)", (root / DECISIONS).read_text(encoding="utf-8"), re.M)
     commit = git(root, "rev-parse", "HEAD")[1]
     lines = ["<!-- Copyright 2026 Timothy Place -->", "", f"# Baseline {name}", "",
              "Written by `tools/check_baseline.py --write`; the check holds every line of it to the commit.", "",
@@ -175,9 +229,12 @@ def main() -> int:
             print(f"check_baseline: {failure}")
         return 1 if failures else 0
     records = {path.name: path.read_text(encoding="utf-8") for path in sorted((root / BASELINES).glob("*.md"))}
-    newest = newest_of(root, records)
-    failures = [failure for name, text in records.items()
-                for failure in check_record(root, name, text, newest is None or name == newest[0])]
+    failures = [failure for name, text in records.items() for failure in check_record(root, name, text)]
+    commits = {}
+    for name, text in records.items():
+        commits.setdefault(parse(text)[0].get("Commit", ""), []).append(name)
+    failures += [f"{' and '.join(names)} name one commit, and a commit has one baseline"
+                 for names in commits.values() if len(names) > 1]
     for failure in failures:
         print(f"check_baseline: {failure}")
     print(f"check_baseline: {status(root, records)}")

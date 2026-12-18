@@ -46,12 +46,16 @@ ITEMS = ["Date", "Question", "Options", "Recommended", "Decision", "Changed"]
 def requirements(root: pathlib.Path) -> dict:
     """Each requirement's status and fingerprint, by UID."""
     found = {}
-    for path in sorted((root / REQUIREMENTS).glob("*.sdoc")):
+    for path in sorted((root / REQUIREMENTS).rglob("*.sdoc")):
         for block in path.read_text(encoding="utf-8").split("[REQUIREMENT]")[1:]:
             fields = {}
             for name, long, short in re.findall(r"^([A-Z]+): (?:>>>\n((?:.|\n)*?)\n<<<|(.*))$", block, re.M):
                 fields[name] = " ".join((long or short).split())
-            if "UID" in fields:
+            if "UID" not in fields:
+                found["A requirement with no UID"] = {"status": "", "print": ""}
+            elif fields["UID"] in found:
+                found[fields["UID"]]["status"] = "written twice"
+            else:
                 text = "\n".join(fields.get(name, "") for name in ("KIND", "WHEN", "THEN"))
                 found[fields["UID"]] = {
                     "status": fields.get("STATUS", ""),
@@ -104,7 +108,9 @@ def check(root: pathlib.Path, release: bool = False) -> tuple:
                 failures.append(f"{name}: accepts {uid}, which is not a requirement")
             accepted[uid] = (name, fingerprint)
     for uid, fields in wanted.items():
-        if fields["status"] == "Accepted":
+        if fields["status"] == "written twice" or not fields["print"]:
+            failures.append(f"{uid}: a requirement is written once, under a UID")
+        elif fields["status"] == "Accepted":
             if uid not in accepted:
                 failures.append(f"{uid} is Accepted and no decision accepts it")
             elif accepted[uid][1] != fields["print"]:

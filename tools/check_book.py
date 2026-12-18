@@ -33,8 +33,17 @@ LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)")
 
 
 def toc_files(config: str) -> list[str]:
-    """The files `myst.yml` names under `toc:`, by its `file:` lines."""
-    return re.findall(r"^\s*-\s*file:\s*(\S+)\s*$", config, flags=re.MULTILINE)
+    """The files `myst.yml` names under `toc:`: its `file:` lines, as deep as the table goes."""
+    named, depth = [], None
+    for line in config.splitlines():
+        indent = len(line) - len(line.lstrip())
+        if re.fullmatch(r"\s*toc:\s*", line):
+            depth = indent
+        elif depth is not None and line.strip() and indent <= depth and not line.lstrip().startswith("-"):
+            depth = None
+        elif depth is not None:
+            named += re.findall(r"^\s*-\s*file:\s*(\S+)\s*$", line)
+    return named
 
 
 def check_toc(chapters: list[str], named: list[str], present: set[str]) -> list[str]:
