@@ -18,6 +18,9 @@ another repository as it stands. Each says in its opening comment what it holds 
 | `check_no_heap.py` | The compiled code needs no allocator, exception or run-time type information from outside itself, read from its undefined symbols | the objects it is given; `--nm` |
 | `check_banners.py` | The copyright banner in each source and page, and that no licence is named | `--holder` |
 
+`review_briefs.md` is not a check: it is what a reviewing agent and a verifying agent are told,
+with the four questions asked of the example.
+
 ```sh
 python3 tools/check_budgets.py
 python3 tools/check_banners.py
