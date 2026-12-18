@@ -42,8 +42,10 @@ import sys
 import traceback
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
+# Yours to change: where the designs and the model file are.
 DESIGNS = "example/design"
 MODEL = "example/model/monitor.sysml"
+
 SECTIONS = [
     "Where it sits",
     "The units",

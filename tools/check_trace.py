@@ -49,11 +49,13 @@ import sys
 import xml.etree.ElementTree
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
+# Yours to change: where the requirements, designs, model file, tests and build file are.
 REQUIREMENTS = "example/requirements"
 DESIGNS = "example/design"
 MODEL = "example/model/monitor.sysml"
 TESTS = "example/tests"
 BUILD = "example/CMakeLists.txt"
+
 MARKER = re.compile(r"^\s*//\s*@relation\((.*)\)\s*$")
 FUNCTION = re.compile(r"^\s*[\w:<>,&*\s]+?\b(\w+)\s*\([^;]*$")
 

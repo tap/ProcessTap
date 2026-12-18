@@ -119,6 +119,17 @@ the C++ prints the same lines as the design's cells, and a check fails when one 
 Chapter 2 showed that check catching a constant changed from 225 to 226 while every ordinary
 test passed.
 
+The check is one more test in the build file, and it is yours to add for each such program:
+
+```text
+add_test(NAME level_numbers_are_the_designs
+    COMMAND python3 tools/check_design.py --printed-by level_numbers design/level.md)
+```
+
+Nothing fails if you leave it out. The program still runs and still passes its own verdict,
+and its numbers are free to leave the design's. When you review a build file, look for one
+such line per program that prints.
+
 Not every design can do this. The design of the threads cannot print the same lines as real
 threads, because real threads do something different on every run. Its model is of another
 kind: it writes each thread as a list of steps and tries every order in which two threads'

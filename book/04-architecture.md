@@ -54,8 +54,21 @@ it is the place for the one design decision an architecture must record: what th
 not know. A queue that "knows nothing of audio" cannot grow a dependency on the meter without
 somebody changing that sentence in front of you.
 
-`@Owns` lists the files that are this part. It is this project's own annotation, defined at
-the top of the model file, and it is what ties the model to the tree.
+`@Owns` lists the files that are this part. It is this project's own annotation, and it is
+what ties the model to the tree. The model file defines it at its top, and a model without
+these lines does not resolve:
+
+```text
+package MonitorMetadata {
+    private import ScalarValues::*;
+    metadata def Owns { attribute paths : String[1..*]; }
+    metadata def Planned;
+}
+```
+
+The package of parts then imports it, and the requirements, by name:
+`private import MonitorMetadata::*;` and `private import MonitorRequirements::*;`.
+`starter/model/gauge.sysml` is the smallest whole model, 35 lines (`wc -l`).
 
 A `port` is a place where something passes in or out. `BlockPort` carries blocks out; the
 tilde reverses it, so `pushed` takes blocks in.
@@ -170,8 +183,9 @@ as surely, and it is the direction nobody notices.
 check_model: MON-009: no part satisfies it
 ```
 
-The list of requirements the model sees is itself generated from the requirements file, and
-the check fails when the two differ, so a new requirement cannot be forgotten here.
+The list of requirements the model sees is itself generated from the requirements file, by
+`tools/check_model.py --write-requirements`, into the package the model imports. The check
+fails when the two differ, so a new requirement cannot be forgotten here.
 
 Two more complete the set. The validator must accept the model with no diagnostic, and every
 part that owns a file must be used somewhere under the top part, so that a part cannot sit in

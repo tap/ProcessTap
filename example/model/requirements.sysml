@@ -2,7 +2,7 @@
 // Written by tools/check_model.py --write-requirements from example/requirements/*.sdoc.
 
 package MonitorRequirements {
-    doc /* The monitor's requirements, each by its UID and its title; the text is the document's. */
+    doc /* The requirements, each by its UID and its title; the text is the document's. */
 
     requirement <'MON-001'> 'The scale';
     requirement <'MON-002'> 'Bursts';

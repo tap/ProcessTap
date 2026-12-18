@@ -32,8 +32,10 @@ import sys
 import tomllib
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
+# Yours to change: where the plan and the workflow are.
 PLAN = "example/plan.md"
 WORKFLOW = ".github/workflows/gates.yml"
+
 SECTIONS = ["Objectives", "Who does what", "The order of work, and the measures", "Resources",
             "Storage and control", "Work packages", "Monitoring"]
 
