@@ -1,0 +1,40 @@
+<!-- Copyright 2026 Timothy Place -->
+<!-- Drawn by tools/check_drawings.py from the work product it shows. Do not edit: run it with --write. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 818 296" width="818" height="296" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#666666"/></marker></defs>
+<title>The parts, the files each owns, and what each may use</title>
+<rect width="818" height="296" rx="6" fill="#ffffff"/>
+<rect x="16.0" y="16.0" width="786.0" height="226.0" rx="4" fill="#f1f1f1" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="30.0" y="38.0" font-size="12" text-anchor="start" fill="#191919" font-weight="600">LevelMonitor</text>
+<text x="30.0" y="54.0" font-size="10" text-anchor="start" fill="#666666" font-family="ui-monospace, Menlo, Consolas, monospace">monitor.h</text>
+<text x="30.0" y="70.0" font-size="10" text-anchor="start" fill="#666666">answers MON-008, MON-010, MON-011</text>
+<rect x="32.0" y="118.0" width="172.0" height="52.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="40.0" y="133.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">BlockQueue</text>
+<text x="40.0" y="147.0" font-size="10" text-anchor="start" fill="#666666">block_queue.h</text>
+<text x="40.0" y="161.0" font-size="10" text-anchor="start" fill="#666666">answers MON-009, MON-011</text>
+<line x1="118.0" y1="80.0" x2="118.0" y2="116.0" stroke="#666666" stroke-width="1.0" marker-end="url(#head)"/>
+<rect x="226.0" y="118.0" width="172.0" height="66.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="234.0" y="133.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">HighPass</text>
+<text x="234.0" y="147.0" font-size="10" text-anchor="start" fill="#666666">high_pass.h</text>
+<text x="234.0" y="161.0" font-size="10" text-anchor="start" fill="#666666">answers MON-004, MON-005,</text>
+<text x="234.0" y="175.0" font-size="10" text-anchor="start" fill="#666666">MON-013</text>
+<line x1="312.0" y1="80.0" x2="312.0" y2="116.0" stroke="#666666" stroke-width="1.0" marker-end="url(#head)"/>
+<rect x="420.0" y="118.0" width="172.0" height="108.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="428.0" y="133.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">Meter</text>
+<text x="428.0" y="147.0" font-size="10" text-anchor="start" fill="#666666">meter.h</text>
+<text x="428.0" y="161.0" font-size="10" text-anchor="start" fill="#666666">reading.h</text>
+<text x="428.0" y="175.0" font-size="10" text-anchor="start" fill="#666666">answers MON-001, MON-002,</text>
+<text x="428.0" y="189.0" font-size="10" text-anchor="start" fill="#666666">MON-003, MON-005, MON-006,</text>
+<text x="428.0" y="203.0" font-size="10" text-anchor="start" fill="#666666">MON-007, MON-008, MON-012,</text>
+<text x="428.0" y="217.0" font-size="10" text-anchor="start" fill="#666666">MON-013, MON-014</text>
+<line x1="506.0" y1="80.0" x2="506.0" y2="116.0" stroke="#666666" stroke-width="1.0" marker-end="url(#head)"/>
+<rect x="614.0" y="118.0" width="172.0" height="52.0" rx="4" fill="#ffffff" stroke="#b5b5b5" stroke-width="1.0"/>
+<text x="622.0" y="133.0" font-size="10" text-anchor="start" fill="#191919" font-weight="600">Mailbox</text>
+<text x="622.0" y="147.0" font-size="10" text-anchor="start" fill="#666666">mailbox.h</text>
+<text x="622.0" y="161.0" font-size="10" text-anchor="start" fill="#666666">answers MON-008</text>
+<line x1="700.0" y1="80.0" x2="700.0" y2="116.0" stroke="#666666" stroke-width="1.0" marker-end="url(#head)"/>
+<text x="788.0" y="96.0" font-size="10" text-anchor="end" fill="#666666">may use</text>
+<line x1="398.0" y1="172.0" x2="418.0" y2="172.0" stroke="#191919" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="16.0" y="264.0" font-size="10" text-anchor="start" fill="#666666">A thin arrow is a dependency the model allows, and so an #include the code may have. No part inside uses another.</text>
+<text x="16.0" y="280.0" font-size="10" text-anchor="start" fill="#666666">The thick arrow is a connection: one part&#x27;s output is the next one&#x27;s input.</text>
+</svg>

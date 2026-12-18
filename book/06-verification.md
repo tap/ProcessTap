@@ -104,17 +104,23 @@ It is marked in the trace like a test, with `scope=file`, since there is no func
 Look at the count of things that are required to fail. A measure that has never failed has not
 been shown to work.
 
-% holds 131: python3 -m unittest discover -s tools/tests :: Ran (\d+) tests
+% holds 139: python3 -m unittest discover -s tools/tests :: Ran (\d+) tests
 The allocator scan has a companion: a second file that does allocate, compiled and scanned in
 the same build, whose test is marked as expected to fail. If the scan ever stops seeing an
 allocator, that test passes and the build goes red. The designs keep their refused
-alternatives with `FAILS` printed. And each of the tools has tests that seed its defect, 131 in
+alternatives with `FAILS` printed. And each of the tools has tests that seed its defect, 139 in
 all (`python3 -m unittest discover -s tools/tests`).
 
 Every example of a check's output in this book was produced the same way: the defect was put
 in, the check was run, the line was copied, and the defect was taken out.
 
 ## Results
+
+:::{figure} figures/coverage.svg
+:alt: A grid of fourteen requirements against five test sources, with the number of tests in each that name the requirement.
+
+Where each requirement is verified. Read a row to see how many kinds of test hold one requirement; MON-002 to MON-006 rest on the printed numbers alone.
+:::
 
 Look at one row. It is what an assessor asks for: a requirement, what verifies it, and what
 happened.

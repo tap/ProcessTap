@@ -207,6 +207,12 @@ BP5 is about the link upward, between software requirements and the system's req
 architecture. The example has no system above it. For software-only development the standard
 says that traceability "can be ensured between stakeholder requirements and software
 requirements" (BP5, note 12), and the example's stakeholder is the maintainer. So
+:::{figure} figures/needs.svg
+:alt: Four stakeholder needs on the left, joined to the fourteen requirements that answer them.
+
+Each need and the requirements that answer it. A requirement with no line to a need fails the check, and so does a need with no line.
+:::
+
 `example/needs.md` states four needs without numbers, each with the requirements that answer
 it, and the check fails on a need with no requirement and on a requirement with no need. The
 first version of this chapter said there was nothing to trace to; a review found the note. A

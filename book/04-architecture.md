@@ -137,6 +137,18 @@ check_model: 0 failures
 ```
 
 The sixth part is `Thread`, which owns no file.
+:::{figure} figures/parts.svg
+:alt: LevelMonitor containing BlockQueue, HighPass, Meter and Mailbox, each with its files and requirements.
+
+The static side, drawn from the model: the parts, the files each owns, the requirements each answers, and what may use what.
+:::
+
+:::{figure} figures/threads.svg
+:alt: A sequence across three threads and four parts: seven messages in the model's order.
+
+The dynamic side, drawn from the model's messages. Read it top to bottom. The two places a value crosses from one dark column to another, through the queue and through the mailbox, are where the design of the threads does its work.
+:::
+
 
 % holds 175: wc -l example/model/monitor.sysml :: ^\s*(\d+) 
 What you reviewed, then, was 175 lines with no code behind them, and the questions were the
