@@ -50,6 +50,7 @@ BASELINES = "example/baselines"
 DECISIONS = "example/decisions.md"
 ITEMS = [
     "example/requirements",
+    "example/needs.md",
     "example/model",
     "example/design",
     "example/include",

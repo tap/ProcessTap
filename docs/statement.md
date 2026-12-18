@@ -63,7 +63,7 @@ requirements analysis, architectural design, detailed design and unit constructi
 verification, component and integration verification, and software verification. The book
 speaks of verification measures, as 4.0 does: a test is one kind, a review or an analysis
 another. With no system above it, the software's requirements come from its stakeholders
-(SWE.1.BP1, note 3).
+(SWE.1.BP1, note 3) and are traced to their needs (SWE.1.BP5, note 12).
 
 Level 2 asks that each process has objectives and a strategy, is planned and monitored, has its
 resources and its interfaces between the parties managed, and that each work product has stated

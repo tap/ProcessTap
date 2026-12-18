@@ -31,6 +31,7 @@ check_design.DESIGNS, check_design.MODEL = "example/design", "example/model/moni
 check_trace.REQUIREMENTS, check_trace.DESIGNS = "example/requirements", "example/design"
 check_trace.MODEL, check_trace.TESTS = "example/model/monitor.sysml", "example/tests"
 check_trace.BUILD = "example/CMakeLists.txt"
+check_trace.NEEDS = ""  # the tests of needs set it; the others are of the trace below the requirements
 check_decisions.REQUIREMENTS, check_decisions.DECISIONS = "example/requirements", "example/decisions.md"
 check_plan.PLAN, check_plan.WORKFLOW = "example/plan.md", ".github/workflows/gates.yml"
 check_model.OWNED_ROOTS, check_model.INCLUDE_ROOTS = ("example/include/", "example/src/"), ("example/include",)
@@ -581,6 +582,40 @@ int main() {
         self.assertEqual(check_trace.result_of(tested["MON-001"], skipped), "FAILED")
 
 
+class Needs(Tree):
+    SDOC = "[REQUIREMENT]\nUID: MON-001\nTITLE: One\n\n[REQUIREMENT]\nUID: MON-002\nTITLE: Two\n"
+    NEEDS = "# Needs\n\n## STK-001 A level\n\nWords.\n\n- Answered by: MON-001, MON-002\n"
+
+    def run_check(self, needs):
+        self.write(check_trace.REQUIREMENTS + "/m.sdoc", self.SDOC)
+        self.write(check_trace.TESTS + "/t.cpp", "// @relation(MON-001, MON-002, scope=file)\n")
+        self.write(check_trace.BUILD, "add_executable(t tests/t.cpp)\n")
+        if needs is not None:
+            self.write("example/needs.md", needs)
+        check_trace.NEEDS = "example/needs.md"
+        try:
+            return check_trace.check(self.root)[0], check_trace.more_tables(self.root, {}, {})
+        finally:
+            check_trace.NEEDS = ""
+
+    def test_needs_that_the_requirements_answer_pass(self):
+        failures, tables = self.run_check(self.NEEDS)
+        self.assertEqual(failures, [])
+        self.assertIn("| STK-001 A level | MON-001, MON-002 |", tables)
+
+    def test_a_requirement_that_answers_no_need_fails(self):
+        self.assertEqual(self.run_check(self.NEEDS.replace(", MON-002", ""))[0],
+                         ["MON-002 answers no need of example/needs.md"])
+
+    def test_a_need_answered_by_nothing_or_by_what_is_not_there_fails(self):
+        more = self.NEEDS + "\n## STK-002 Another\n\n- Answered by: MON-009\n\n## STK-003 A third\n\nWords.\n"
+        self.assertEqual(self.run_check(more)[0], ["STK-002 is answered by MON-009, which is not a requirement",
+                                                   "STK-003 (A third) is answered by no requirement"])
+
+    def test_no_page_of_needs_fails(self):
+        self.assertEqual(self.run_check(None)[0], ["example/needs.md has no need: a requirement traces up to something"])
+
+
 class Decisions(Tree):
     SDOC = """[DOCUMENT]
 [REQUIREMENT]
@@ -622,6 +657,13 @@ RATIONALE: Why.
         line = "- Accepts: " + ", ".join(f"{uid} {prints[uid]['print']}" for uid in accepts.split()) + "\n" if accepts else ""
         self.write(check_decisions.DECISIONS, (entry or self.ENTRY) + line)
         return check_decisions.check(self.root, release)[0]
+
+    def test_each_part_is_shown_with_its_units_and_their_tests(self):
+        designed = {"MON-U01": {"part": "Meter"}, "MON-U02": {"part": "Meter"}, "MON-U03": {"part": "Queue"}}
+        tested = {"MON-U01": ["a.cpp: one()"], "MON-U02": ["a.cpp: one()", "b.cpp: two()"], "MON-U03": ["c.cpp"]}
+        tables = check_trace.more_tables(self.root, designed, tested, {"a": True, "b": True, "c": False})
+        self.assertIn("| Meter | MON-U01, MON-U02 | a.cpp: one(); b.cpp: two() | passed |", tables)
+        self.assertIn("| Queue | MON-U03 | c.cpp | FAILED |", tables)
 
     def test_a_requirement_in_a_subfolder_is_read(self):
         self.write(check_decisions.REQUIREMENTS + "/later/n.sdoc", self.SDOC.replace("MON-00", "MON-01"))

@@ -34,7 +34,7 @@ with the four questions asked of the example.
 python3 tools/check_budgets.py
 python3 tools/check_banners.py
 python3 tools/check_design.py            # --write runs the cells and writes their outputs
-python3 tools/check_trace.py             # --table prints the whole chain
+python3 tools/check_trace.py             # --table prints the whole chain; --tables adds the needs and the parts
 python3 tools/check_trace.py --table --results FILE   # FILE from ctest --output-junit
 python3 tools/check_decisions.py         # --release before a release; --accept ID ... prints an Accepts line
 python3 tools/check_plan.py

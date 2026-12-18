@@ -107,7 +107,7 @@ been shown to work.
 The allocator scan has a companion: a second file that does allocate, compiled and scanned in
 the same build, whose test is marked as expected to fail. If the scan ever stops seeing an
 allocator, that test passes and the build goes red. The designs keep their refused
-alternatives with `FAILS` printed. And each of the tools has tests that seed its defect, 116 in
+alternatives with `FAILS` printed. And each of the tools has tests that seed its defect, 121 in
 all (`python3 -m unittest discover -s tools/tests`).
 
 Every example of a check's output in this book was produced the same way: the defect was put
@@ -158,7 +158,7 @@ traceability, and summarize and communicate.
 | Process | The measure in the example | Where the evidence is |
 |---|---|---|
 | SWE.4 Software Unit Verification | The programs that print each unit's numbers | The markers that name units; the design's output blocks as the criteria; the result table |
-| SWE.5 Software Component Verification and Integration Verification | The three-thread run of the joined monitor, under the sanitizer | `threads_stress.cpp`, its markers, both CI steps |
+| SWE.5 Software Component Verification and Integration Verification | For each part, the tests of its units; for the whole, the three-thread run of the joined monitor, under the sanitizer | `check_trace.py --tables`, the table of parts; `threads_stress.cpp`, its markers, both CI steps |
 | SWE.6 Software Verification | Every requirement's row | The trace table with results, and the scan for MON-010 |
 
 Four remarks keep this honest.
@@ -173,8 +173,18 @@ puts it in the plan.
 Each asks for a documented *selection*, with criteria for regression. "All of them, on every
 change" is the example's, as the list above says.
 
-SWE.5 asks for a defined sequence of integration. The example integrates once, five headers
-into one monitor, and has nothing to say about order.
+SWE.5 is two things. It asks that each component be verified against its behaviour and
+interfaces in the architecture (BP2, BP5), and separately that the components be integrated
+and the result verified. For the first, `check_trace.py --tables` prints each part of the
+model with its units and the tests that name them: the queue and the mailbox each run alone
+between two threads, the high-pass and the meter through the program that prints their
+numbers. The link is derived, since a test names units and a unit belongs to one part. The
+standard says component measures are "related to software components but not to the software
+units", so expect an assessor to ask which of those tests holds a part to the model's ports
+and not to a unit's arithmetic. For the queue and the mailbox the answer is plain; for the
+meter it is the same program as its unit verification. For the second, SWE.5 asks for a
+defined sequence of integration. The example integrates once, five headers into one monitor,
+and has nothing to say about order.
 
 Each ends by asking that results be summarized and communicated. The table on the run's page
 is the summary. Who must be told, and when, is a question about people that the next chapters

@@ -16,6 +16,11 @@ words = 2000
 why = "a design is read in one sitting"
 
 [[budget]]
+glob = "needs.md"
+words = 400
+why = "what is wanted, without numbers"
+
+[[budget]]
 glob = "decisions.md"
 words = 1500
 why = "the decisions are read whole"

@@ -60,7 +60,7 @@ jobs:
         if: always()
         run: |
           set -o pipefail  # without it the step's status is tee's, and a failed trace passes
-          python3 tools/check_trace.py --table --results "$RUNNER_TEMP/example-results.xml" \
+          python3 tools/check_trace.py --tables --results "$RUNNER_TEMP/example-results.xml" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The example's threads, under the thread sanitizer
         run: |

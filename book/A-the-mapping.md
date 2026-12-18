@@ -15,11 +15,11 @@ follows is where the example keeps it.
 
 | Process | What it asks, in short | Where the evidence is | Chapter |
 |---|---|---|---|
-| SWE.1 Software Requirements Analysis | Specify, structure and analyse the requirements, and their impact on the operating environment | `example/requirements/monitor.sdoc`: WHEN, THEN and rationale; `KIND`; the requirements on the interrupt, memory and threads | 3 |
+| SWE.1 Software Requirements Analysis | Specify, structure and analyse the requirements, and their impact on the operating environment | `example/requirements/monitor.sdoc`: WHEN, THEN and rationale; `KIND`; the requirements on the interrupt, memory and threads; `example/needs.md` for the trace upward | 3 |
 | SWE.2 Software Architectural Design | Static and dynamic aspects, analysed, traced to the requirements | `example/model/monitor.sysml`: parts, ports, connections, threads, messages, `satisfy` lines; `tools/check_model.py` | 4 |
 | SWE.3 Software Detailed Design and Unit Construction | Static and dynamic aspects of each unit; the units built consistent with it | `example/design/`: units, their models and numbers; `example/include/monitor/`; `tools/check_design.py` | 5 |
 | SWE.4 Software Unit Verification | Measures specified, selected, performed; results recorded | The programs that print each unit's numbers; markers naming units; the trace with results | 6 |
-| SWE.5 Software Component Verification and Integration Verification | The components verified and the elements integrated and verified | `threads_stress.cpp`, plain and under the thread sanitizer | 6 |
+| SWE.5 Software Component Verification and Integration Verification | The components verified and the elements integrated and verified | Each part's tests, derived through its units (`check_trace.py --tables`); `threads_stress.cpp`, plain and under the thread sanitizer | 6 |
 | SWE.6 Software Verification | The integrated software verified against the requirements | Every requirement's row in the trace; the allocator scan | 6 |
 
 Each of the six ends with two practices of the same name. *Ensure consistency and establish
@@ -27,10 +27,11 @@ bidirectional traceability* is met by links a check holds in both directions: re
 part, part to unit, unit and requirement to test. *Communicate*, or for verification *summarize
 and communicate results*, is met by the pull request and the table on each CI run's page.
 
-Three places where the example has nothing, each said in its chapter:
+SWE.1's traceability is to system requirements. The example has no system above it, and
+traces its requirements to four stakeholder needs, as the standard allows for software-only
+development (SWE.1.BP5, note 12). Two places where the example has nothing, each said in its
+chapter:
 
-- SWE.1's traceability is to system requirements. The example has no system above it, which
-  the standard allows for software-only development, and so has nothing to trace to.
 - SWE.5 asks for an integration sequence. Five headers are joined once.
 - The verification processes ask for a selection with regression criteria. The example runs
   everything on every change.
