@@ -20,6 +20,7 @@ import check_book  # noqa: E402
 import check_budgets  # noqa: E402
 import check_decisions  # noqa: E402
 import check_design  # noqa: E402
+import check_figures  # noqa: E402
 import check_model  # noqa: E402
 import check_no_heap  # noqa: E402
 import check_plan  # noqa: E402
@@ -614,6 +615,56 @@ class Needs(Tree):
 
     def test_no_page_of_needs_fails(self):
         self.assertEqual(self.run_check(None)[0], ["example/needs.md has no need: a requirement traces up to something"])
+
+
+class Figures(Tree):
+    """A figure the book quotes against the command that prints it."""
+
+    def marks(self, text: str) -> list:
+        return check_figures.check(text, self.root, {})[1]
+
+    def test_a_figure_its_command_prints_passes(self):
+        self.assertEqual(self.marks("% holds 1,495: echo 'a.md: 1495 of 1500' :: (\\d+) of\nIt stands at 1,495 words."), [])
+
+    def test_a_stale_figure_fails_and_says_what_the_command_gives(self):
+        found = self.marks("% holds 1,497: echo 'a.md: 1495 of 1500' :: (\\d+) of\nIt stands at 1,497 words.")
+        self.assertEqual(len(found), 1)
+        self.assertIn("gives 1,495", found[0])
+
+    def test_matches_are_summed(self):
+        self.assertEqual(self.marks("% holds 30: printf '10 a\\n20 b\\n' :: ^(\\d+) [ab]$\nThe two come to 30."), [])
+
+    def test_a_mark_whose_passage_was_reworded_fails(self):
+        found = self.marks("% holds 30: echo 30 :: (\\d+)\nThe two come to 31.")
+        self.assertIn("is not written", found[0])
+
+    def test_a_figure_inside_a_longer_number_is_not_the_figure(self):
+        found = self.marks("% holds 30: echo 30 :: (\\d+)\nThe two come to 1,300 or 30.5 or 301.")
+        self.assertIn("is not written", found[0])
+
+    def test_a_figure_too_far_under_its_mark_fails(self):
+        text = "% holds 30: echo 30 :: (\\d+)\n" + "a line\n" * check_figures.REACH + "30\n"
+        self.assertIn("is not written", self.marks(text)[0])
+
+    def test_a_command_that_prints_no_match_fails(self):
+        found = self.marks("% holds 30: echo nothing :: (\\d+)\nIt is 30.")
+        self.assertIn("printed nothing", found[0])
+
+    def test_a_command_that_is_not_there_fails(self):
+        found = self.marks("% holds 30: no_such_command_here :: ^(\\d+)$\nIt is 30.")
+        self.assertIn("printed nothing", found[0])
+
+    def test_a_mark_in_another_form_fails(self):
+        self.assertIn("a mark is", self.marks("% holds 30 echo 30\nIt is 30.")[0])
+        self.assertIn("groups", self.marks("% holds 30: echo 30 :: \\d+\nIt is 30.")[0])
+        self.assertIn("whole number", self.marks("% holds thirty: echo 30 :: (\\d+)\nIt is thirty.")[0])
+
+    def test_a_book_with_no_mark_fails(self):
+        self.write("book/01.md", "Nothing is marked here.\n")
+        ran = subprocess.run([sys.executable, str(TOOLS / "check_figures.py"), "--root", str(self.root)],
+                             capture_output=True, text=True, check=False)
+        self.assertEqual(ran.returncode, 1)
+        self.assertIn("no figure is marked", ran.stdout)
 
 
 class Decisions(Tree):

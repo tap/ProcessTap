@@ -25,10 +25,12 @@ in this method has the same six sections in the same order, and a check refuses 
 5. **Its limits.** Where the design stops working, stated by the design itself.
 6. **What is open.** Questions for you, each with a recommendation.
 
+% holds 1,375: python3 tools/check_budgets.py :: level\.md: (\d+) of
+% holds 1,346: python3 tools/check_budgets.py :: threads\.md: (\d+) of
 You can stop after section 2 and know what will be built. You can stop after section 3 and
 know why. Sections 5 and 6 are where your decisions are. The example has two designs in this
-shape: `example/design/level.md` on the arithmetic, 1,196 words, and
-`example/design/threads.md` on what passes between threads, 1,295. The budget is 2,000
+shape: `example/design/level.md` on the arithmetic, 1,375 words, and
+`example/design/threads.md` on what passes between threads, 1,346. The budget is 2,000
 (`python3 tools/check_budgets.py`).
 
 ## A unit
@@ -106,7 +108,10 @@ pull request as it stands, and the tool that runs it is one Python file. Running
 takes about eight seconds (`time python3 tools/check_design.py`). An agent writing a design
 runs the same tool with `--write` to fill the output blocks in.
 
-The cells are held to a budget too: 200 lines a design. The two designs have 144 and 143. A
+% holds 173: python3 tools/check_design.py :: level\.md: its cells are (\d+) of
+% holds 143: python3 tools/check_design.py :: threads\.md: its cells are (\d+) of
+The cells are held to a budget too: 200 lines a design. The two designs have 173 and 143
+(`python3 tools/check_design.py`). A
 listing is something you review, and a model that outgrows a page has become a second
 implementation.
 

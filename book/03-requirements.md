@@ -140,7 +140,8 @@ Leave these to CI. Look at them once so you know what a green result covers.
 is one of Promise and Limit and `STATUS` one of Proposed and Accepted. StrictDoc refuses a
 requirement with no rationale, or with a kind the grammar does not name.
 
-**The budget.** The file is held to 1,500 words and stands at 1,497
+% holds 1,495: python3 tools/check_budgets.py :: monitor\.sdoc: (\d+) of
+**The budget.** The file is held to 1,500 words and stands at 1,495
 (`python3 tools/check_budgets.py`). That is about a hundred words a requirement, preamble
 included. An agent asked to "write the requirements" for this monitor will readily produce
 sixty; the budget is what makes it choose the fourteen that matter and makes you the judge of

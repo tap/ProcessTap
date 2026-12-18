@@ -52,7 +52,7 @@ change that stays inside the bound still stops, and somebody decides whether the
 wanted. The test costs no more to write. It prints what it measured, where an ordinary test
 would compare and stay silent.
 
-This is the measure for units. `level_numbers.cpp` prints 53 lines and `threads_numbers.cpp`
+This is the measure for units. `level_numbers.cpp` prints 88 lines and `threads_numbers.cpp`
 7 (`build/level_numbers | wc -l`), and each is one of its design's.
 
 ## Threads, run for real
@@ -104,10 +104,11 @@ It is marked in the trace like a test, with `scope=file`, since there is no func
 Look at the count of things that are required to fail. A measure that has never failed has not
 been shown to work.
 
+% holds 131: python3 -m unittest discover -s tools/tests :: Ran (\d+) tests
 The allocator scan has a companion: a second file that does allocate, compiled and scanned in
 the same build, whose test is marked as expected to fail. If the scan ever stops seeing an
 allocator, that test passes and the build goes red. The designs keep their refused
-alternatives with `FAILS` printed. And each of the tools has tests that seed its defect, 121 in
+alternatives with `FAILS` printed. And each of the tools has tests that seed its defect, 131 in
 all (`python3 -m unittest discover -s tools/tests`).
 
 Every example of a check's output in this book was produced the same way: the defect was put
