@@ -35,7 +35,7 @@ pull request and on the main branch; there is no smaller selection, and none for
 | `tools/check_budgets.py`, `tools/check_banners.py`, `tools/check_book.py` | every pull request | exit status 0 |
 | `tools/check_model.py`, `tools/check_design.py` | every pull request | exit status 0 |
 | `tools/check_trace.py`, `tools/check_decisions.py`, `tools/check_plan.py` | every pull request | exit status 0 |
-| The example's tests, plain and under the thread sanitizer | every pull request | every test passes; each row of the trace reads `passed` |
+| The example's tests (`ctest`), plain and under the thread sanitizer | every pull request | every test passes; each row of the trace reads `passed` |
 | `tools/check_baseline.py` | every pull request | every record is the commit it names |
 | A review by agents, with verifiers | before each baseline, and after a change to an accepted requirement | each surviving finding is closed or decided |
 

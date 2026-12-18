@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+TOOLS = pathlib.Path(__file__).resolve().parent.parent
 
 import check_banners  # noqa: E402
 import check_baseline  # noqa: E402
@@ -180,6 +181,10 @@ class Book(unittest.TestCase):
         self.assertEqual(check_book.check_toc(["01-a.md"], named, {"01-a.md", "myst.yml"}), [])
         self.assertEqual(check_book.check_toc(["01-a.md", "02-b.md"], named, {"01-a.md", "02-b.md"}),
                          ["02-b.md: a chapter the table of contents does not name"])
+
+    def test_a_file_line_outside_the_table_of_contents_is_not_in_it(self):
+        config = "project:\n  description: >-\n    - file: 02-b.md\n  toc:\n    - file: 01-a.md\n  other:\n    - file: 03-c.md\n"
+        self.assertEqual(check_book.toc_files(config), ["01-a.md"])
 
     def test_a_table_entry_with_no_file_or_named_twice_fails(self):
         self.assertEqual(check_book.check_toc([], ["09-z.md"], set()),
@@ -606,6 +611,18 @@ RATIONALE: Why.
         self.write(check_decisions.DECISIONS, (entry or self.ENTRY) + line)
         return check_decisions.check(self.root, release)[0]
 
+    def test_a_requirement_in_a_subfolder_is_read(self):
+        self.write(check_decisions.REQUIREMENTS + "/later/n.sdoc", self.SDOC.replace("MON-00", "MON-01"))
+        self.run_check()
+        self.assertEqual(sorted(check_decisions.requirements(self.root)), ["MON-001", "MON-002", "MON-011", "MON-012"])
+        self.assertEqual(sorted(check_trace.requirements(self.root)), ["MON-001", "MON-002", "MON-011", "MON-012"])
+
+    def test_a_requirement_written_twice_or_with_no_uid_fails(self):
+        twice = self.SDOC.replace("[DOCUMENT]\n", "[DOCUMENT]\n[REQUIREMENT]\nUID: MON-001\nSTATUS: Proposed\nTHEN: Other.\n\n")
+        self.assertEqual(self.run_check(twice, accepts=""), ["MON-001: a requirement is written once, under a UID"])
+        self.assertEqual(self.run_check(self.SDOC + "\n[REQUIREMENT]\nSTATUS: Proposed\n"),
+                         ["A requirement with no UID: a requirement is written once, under a UID"])
+
     def test_an_accepted_requirement_with_its_decision_passes(self):
         self.assertEqual(self.run_check(), [])
 
@@ -699,7 +716,7 @@ class Plan(Tree):
 
     def tree(self, plan=None, workflow="run: python3 tools/check_a.py\n"):
         self.write("example/plan.md", plan or self.PLAN)
-        self.write(".github/workflows/gates.yml", workflow)
+        self.write(".github/workflows/gates.yml", "on:\n  pull_request:\n" + workflow)
         self.write("budgets.toml", '[[budget]]\nglob = "book/[0-9]*.md"\nwords = 5\n')
         self.write("tools/check_a.py", "")
         self.write("book/01-a.md", "one")
@@ -743,28 +760,94 @@ class Plan(Tree):
         self.assertEqual(failures, ["`book/01-a.md`: an actual, and no pull request it was read from"])
 
 
+    def test_a_step_that_cannot_fail_does_not_run_its_check(self):
+        named = ["it names tools/check_a.py as a measure, and .github/workflows/gates.yml names it and does not "
+                 "run it so that it can fail"]
+        for workflow in ("# run: python3 tools/check_a.py\n",
+                         "- name: a\n  if: false\n  run: python3 tools/check_a.py\n",
+                         "- name: a\n  continue-on-error: true\n  run: python3 tools/check_a.py\n",
+                         "run: python3 tools/check_a.py || true\n",
+                         "run: echo skipped tools/check_a.py\n",
+                         "run: python3 tools/check_a.py | tee log\n"):
+            self.assertEqual(self.tree(workflow=workflow)[0], named, workflow)
+
+    def test_a_step_that_always_runs_or_pipes_with_pipefail_counts(self):
+        for workflow in ("- name: a\n  if: always()\n  run: python3 tools/check_a.py\n",
+                         "- name: a\n  run: |\n    set -o pipefail\n    X=1 python3 tools/check_a.py | tee log\n"):
+            self.assertEqual(self.tree(workflow=workflow)[0], [], workflow)
+
+    def test_a_workflow_that_does_not_run_on_a_pull_request_fails(self):
+        self.tree()
+        self.write(".github/workflows/gates.yml", "on:\n  workflow_dispatch:\nrun: python3 tools/check_a.py\n")
+        self.assertEqual(check_plan.check(self.root)[0],
+                         [".github/workflows/gates.yml does not run on a pull request, where the plan enters "
+                          "every measure"])
+
+    def test_a_command_the_plan_names_as_a_measure_is_one_the_workflow_runs(self):
+        plan = self.PLAN.replace("| `tools/check_a.py` |", "| `tools/check_a.py`, the tests (`ctest`) |")
+        self.assertEqual(self.tree(plan)[0],
+                         ["it names ctest as a measure, and .github/workflows/gates.yml does not run it"])
+        self.assertEqual(self.tree(plan, "run: |\n  python3 tools/check_a.py\n  ctest --test-dir build\n")[0], [])
+
+    def test_a_measure_named_only_in_the_plans_prose_is_not_planned(self):
+        plan = self.PLAN.replace("| `tools/check_a.py` | it", "| nothing | it").replace(
+            "## 1. Objectives\n", "## 1. Objectives\n\nSee `tools/check_a.py`.\n")
+        self.assertEqual(self.tree(plan)[0],
+                         [".github/workflows/gates.yml runs tools/check_a.py, which the plan does not name"])
+
+    def test_a_work_package_row_of_any_spacing_is_read(self):
+        for row in ("|`tooling` | | 20 | | |", " | `tooling` | | 20 | | |", "|\t`tooling` | | 20 | | |"):
+            failures, count = self.tree(self.PLAN.replace("| `tools` | | 20 | | |", row))
+            self.assertEqual((failures, count),
+                             (["a work package names tooling, which is not in the repository"], 2), row)
+
+    def test_a_work_package_that_names_no_path_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("| `tools` |", "| The tools |"))
+        self.assertEqual(failures, ["a work package names no path: The tools"])
+
+    def test_a_path_outside_the_repository_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("| `tools` |", "| `/etc/passwd` |"))
+        self.assertEqual(failures, ["a work package names /etc/passwd, which is not in the repository"])
+
+    def test_a_budget_left_out_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("| 5 | | 12 |", "| | | 12 |"))
+        self.assertEqual(failures, ["`book/01-a.md`: its budget is 5 in budgets.toml, and the plan gives none"])
+
+    def test_a_pull_request_that_is_not_a_number_fails(self):
+        failures, _ = self.tree(self.PLAN.replace("| 12 | 1 |", "| 12 | twenty |"))
+        self.assertEqual(failures, ["`book/01-a.md`: an actual, and no pull request it was read from"])
+
+
 class Baseline(Tree):
     def git(self, *arguments):
         ran = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
                               "-c", "commit.gpgsign=false", *arguments], capture_output=True, text=True, check=True)
         return ran.stdout.strip()
 
+    TABLE = ["| Requirement | Kind | Test |", "|---|---|---|", "| MON-001 One | Promise | t |"]
+
     def setUp(self):
         super().setUp()
         self.git("init", "-q")
         for item in check_baseline.ITEMS:
             self.write(item if "." in item.rsplit("/", 1)[-1] else item + "/a.txt", item)
+        # The tools the record's commit carries: the check runs them again on that commit.
+        self.write("tools/check_baseline.py", (TOOLS / "check_baseline.py").read_text(encoding="utf-8"))
+        self.write("tools/check_trace.py", "print(" + repr("\n".join(self.TABLE)) + ")\n")
+        self.write("tools/check_decisions.py", "print('- Accepts: MON-001 00000000')\n")
+        self.write(check_baseline.DECISIONS, "## D-001 One\n")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "one")
         self.commit = self.git("rev-parse", "HEAD")
 
     def record(self, commit=None, result="passed", drop=None, extra=""):
         commit = commit or self.commit
-        lines = [f"- Commit: `{commit}`", "- Date: 2026-12-17", "- Purpose: a test", "- Decisions: D-001",
+        lines = [f"- Commit: `{commit}`", "- Date: 2999-12-17", "- Purpose: a test", "- Decisions: D-001",
                  "- Accepts: MON-001 00000000", "", "## Items", ""]
         lines += [f"| `{item}` | `{check_baseline.hash_at(self.root, self.commit, item)}` |"
                   for item in check_baseline.ITEMS if item != drop]
-        return "\n".join(lines + [extra, "", "## Results", "", f"| MON-001 | Requirement | t | {result} |", ""])
+        return "\n".join(lines + [extra, "", "## Results", "", self.TABLE[0] + " Result |", self.TABLE[1] + "---|",
+                                  f"{self.TABLE[2]} {result} |", ""])
 
     def test_a_record_of_its_commit_passes(self):
         self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record()), [])
@@ -784,16 +867,63 @@ class Baseline(Tree):
         self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text),
                          ["0.1.md: notes is not a configuration item"])
 
-    def test_an_older_record_keeps_the_list_it_was_written_with(self):
-        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(drop="tools"), newest=False), [])
+    def test_a_record_lists_the_items_of_the_tool_at_its_commit(self):
+        text = (TOOLS / "check_baseline.py").read_text(encoding="utf-8").replace('    "budgets.toml",\n', "")
+        self.write("tools/check_baseline.py", text)
+        self.git("commit", "-q", "-am", "an older tool, with a shorter list")
+        self.commit = self.git("rev-parse", "HEAD")
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(drop="budgets.toml")), [])
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record()),
+                         ["0.1.md: budgets.toml is not a configuration item"])
+
+    def test_a_result_row_of_another_shape_is_still_read(self):
+        text = self.record().replace("| MON-001 One | Promise | t | passed |", "|\tMON-001 One | Promise | t | failed |")
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text),
+                         ["0.1.md: a result is 'failed', and a baseline is of what passed",
+                          f"0.1.md: its results are not the rows commit {self.commit[:8]} gives"])
+
+    def test_results_that_are_not_the_commits_rows_fail(self):
+        for old, new in (("| MON-001 One | Promise | t | passed |\n", "| MON-001 One | Promise | u | passed |\n"),
+                         ("| MON-001 One | Promise | t | passed |\n",
+                          "| MON-001 One | Promise | t | passed |\n| MON-002 Two | Promise | t | passed |\n")):
+            self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record().replace(old, new)),
+                             [f"0.1.md: its results are not the rows commit {self.commit[:8]} gives"])
+
+    def test_a_decisions_or_accepts_line_that_is_not_the_commits_fails(self):
+        for item, old, new in (("Decisions", "D-001", "D-001, D-099"), ("Accepts", "MON-001 0", "MON-777 0")):
+            text = self.record().replace(f"- {item}: {old}", f"- {item}: {new}")
+            self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text),
+                             [f"0.1.md: its {item} line is not what commit {self.commit[:8]} gives"])
+
+    def test_a_date_that_is_no_date_or_before_the_commit_fails(self):
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record().replace("2999-12-17", "2999-02-31")),
+                         ["0.1.md: its date is no date"])
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record().replace("2999-12-17", "1999-01-01")),
+                         ["0.1.md: its date is before its commit's"])
+
+    def test_a_head_item_or_a_configuration_item_written_twice_fails(self):
+        text = self.record().replace("- Commit:", f"- Commit: `{'0' * 40}`\n- Commit:")
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text), ["0.1.md: 2 '- Commit:' items"])
+        mine = f"| `tools` | `{check_baseline.hash_at(self.root, self.commit, 'tools')}` |"
+        text = self.record().replace(mine, f"| `tools` | `{'f' * 40}` |\n{mine}")
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text), ["0.1.md: tools is in it 2 times"])
+
+    def test_two_records_of_one_commit_fail(self):
+        self.write("example/baselines/0.1.md", self.record())
+        self.write("example/baselines/0.2.md", self.record())
+        ran = subprocess.run([sys.executable, str(TOOLS / "check_baseline.py"), "--root", str(self.root)],
+                             capture_output=True, text=True, check=False)
+        self.assertIn("check_baseline: 0.1.md and 0.2.md name one commit, and a commit has one baseline", ran.stdout)
+        self.assertEqual(ran.returncode, 1)
 
     def test_a_result_that_did_not_pass_fails(self):
         self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(result="failed")),
                          ["0.1.md: a result is 'failed', and a baseline is of what passed"])
 
     def test_a_record_with_no_results_fails(self):
-        text = self.record().replace("| MON-001 | Requirement | t | passed |", "")
-        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text), ["0.1.md: it holds no results"])
+        text = self.record().replace("| MON-001 One | Promise | t | passed |", "")
+        self.assertEqual(check_baseline.check_record(self.root, "0.1.md", text),
+                         ["0.1.md: it holds no results", f"0.1.md: its results are not the rows commit {self.commit[:8]} gives"])
 
     def test_a_commit_that_is_not_in_the_history_fails(self):
         self.assertEqual(check_baseline.check_record(self.root, "0.1.md", self.record(commit="2" * 40)),

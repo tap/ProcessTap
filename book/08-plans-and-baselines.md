@@ -37,7 +37,7 @@ has passed. Chapter 6 owed this:
 ```text
 | Measure | Entered | Passed when |
 | `tools/check_trace.py`, `tools/check_decisions.py`, `tools/check_plan.py` | every pull request | exit status 0 |
-| The example's tests, plain and under the thread sanitizer | every pull request | every test passes; each row of the trace reads `passed` |
+| The example's tests (`ctest`), plain and under the thread sanitizer | every pull request | every test passes; each row of the trace reads `passed` |
 | A review by agents, with verifiers | before each baseline, and after a change to an accepted requirement | each surviving finding is closed or decided |
 ```
 
@@ -49,6 +49,11 @@ from the workflow:
 ```text
 check_plan: example/plan.md: it names tools/check_design.py as a measure, and .github/workflows/gates.yml does not run it
 ```
+
+A step that cannot fail does not count as run. Comment the step out, give it `if: false` or
+`continue-on-error`, or end its command in `|| true`, and the message says the workflow
+"names it and does not run it so that it can fail". The first version of this check counted
+the tool's name anywhere in the file, and a review found it.
 
 The second table is the work packages, one per work product. Each has its budget in words,
 an estimate and an actual in the maintainer's minutes, and the pull requests it took:
@@ -110,8 +115,10 @@ the commit that is checked out, and refuses when the tree has uncommitted change
 requirement is still Proposed, and when a row did not pass. The record is committed after the
 commit it names, since a file cannot contain the hash of a commit that contains it.
 
-Then the check holds it on every pull request. Change one digit of a hash, as someone might
-to make an old record cover a newer requirement:
+Then the check holds it on every pull request. It unpacks the commit the record names, runs
+that commit's own tools on it, and compares: the items listed, the decisions, the
+fingerprints and every row of the trace must be what the commit gives. Change one digit of a
+hash, as someone might to make an old record cover a newer requirement:
 
 ```text
 check_baseline: 0.1.md: example/requirements is not 53bebde4 at commit 73f187c8
@@ -132,8 +139,9 @@ tells you in a glance how far the tree has moved from the last state you signed 
 - **The minutes.** No check reads them: it would need the network. And they are the log's
   figure, not your attention. They count the time a pull request waited, and they miss every
   question you answered before one was opened.
-- **Where the results came from.** The record's results are from a run on the writer's
-  machine, handed to the tool as a file. A project that means its baselines should write them
+- **Where the results came from.** The check can hold every row of the record except the
+  word `passed`: the run is over. It came from a run on the writer's machine, handed to the
+  tool as a file. A project that means its baselines should write them
   in CI, from the report of the run CI itself made.
 - **How the commit reaches the main branch.** The record names a commit on a branch. Merge
   the pull request with a merge commit and it stays in the history. Squash or rebase it, and

@@ -61,7 +61,7 @@ FUNCTION = re.compile(r"^\s*[\w:<>,&*\s]+?\b(\w+)\s*\([^;]*$")
 def requirements(root: pathlib.Path) -> dict:
     """Each requirement's kind and title, by UID."""
     found = {}
-    for path in sorted((root / REQUIREMENTS).glob("*.sdoc")):
+    for path in sorted((root / REQUIREMENTS).rglob("*.sdoc")):
         for block in path.read_text(encoding="utf-8").split("[REQUIREMENT]")[1:]:
             fields = dict(re.findall(r"^(UID|TITLE|KIND|STATUS): (.+)$", block, re.M))
             if "UID" in fields:

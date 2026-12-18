@@ -49,7 +49,7 @@ def requirements_of(document: str) -> list[tuple[str, str]]:
 def required_of(root: pathlib.Path) -> list[tuple[str, str]]:
     """The requirements of every document of the folder, in the files' order."""
     return requirements_of("\n".join(
-        path.read_text(encoding="utf-8") for path in sorted((root / DOCUMENTS).glob("*.sdoc"))))
+        path.read_text(encoding="utf-8") for path in sorted((root / DOCUMENTS).rglob("*.sdoc"))))
 
 
 def requirements_sysml(requirements: list[tuple[str, str]]) -> str:
